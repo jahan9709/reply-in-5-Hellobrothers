@@ -150,7 +150,16 @@ function renderEmail(item) {
   );
 }
 
+// In a small window the email opens between the list and the panel, on request.
+function showEmail(on) {
+  document.body.classList.toggle("with-email", on);
+  const button = $("show-email");
+  button.textContent = on ? "Hide email" : "Show email";
+  button.setAttribute("aria-pressed", String(on));
+}
+
 function pointTo(code, quote) {
+  showEmail(true);
   document.querySelectorAll("mark.active").forEach((m) => m.classList.remove("active"));
   const target = document.querySelector(`mark[data-code="${code}"]`)
     ?? [...document.querySelectorAll("mark")].find((m) => quote.includes(m.textContent) || m.textContent.includes(quote));
@@ -249,7 +258,11 @@ function renderAssistant(item) {
   const deal = item.label === "deal" || group === "done";
   $("assistant").replaceChildren(...[
     el("div", { class: `verdict ${group === "ready" ? "deal" : group}` },
-      el("button", { class: "close", onclick: () => select(null) }, "Close"),
+      el("div", { class: "panel-buttons" },
+        el("button", { id: "show-email", "aria-pressed": String(document.body.classList.contains("with-email")),
+          onclick: () => showEmail(!document.body.classList.contains("with-email")) },
+          document.body.classList.contains("with-email") ? "Hide email" : "Show email"),
+        el("button", { onclick: () => select(null) }, "Close")),
       el("h2", {}, VERDICT[group]), el("p", {}, explain(item, group))),
     decision && !item.approved_at && renderWhy(decision),
     decision && deal && renderLocks(item),
