@@ -10,7 +10,7 @@ const GROUPS = [
   ["done", "Approved"],
 ];
 const VERDICT = {
-  ready: "Deal", check: "Check first", reading: "Reading", scam: "Scam", spam: "Spam", done: "Approved",
+  ready: "Deal.", check: "Check first.", reading: "Reading.", scam: "Scam.", spam: "Spam.", done: "Approved.",
 };
 const LOCKS = {
   sign_in: ["Don't sign in", "Sign-in is locked"],
@@ -350,6 +350,7 @@ $("restart").addEventListener("click", async (event) => {
 });
 
 small.addEventListener("change", () => refresh(true));
+state.selected = decodeURIComponent(location.hash.slice(1)) || null;  // link straight to one email
 await refresh(true);
 setInterval(tick, 1000);
 setInterval(() => refresh().catch(() => {}), 1500);
