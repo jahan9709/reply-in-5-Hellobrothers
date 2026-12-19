@@ -43,10 +43,10 @@ SIGNALS: dict[str, Signal] = {
     "remote_or_command": Signal(Kind.STRONG, "Asks for remote access or to run something", locks=Action.OPEN_FILE),
     "early_bank_or_id": Signal(Kind.STRONG, "Bank or ID details before terms are agreed", locks=Action.SHARE_DETAILS),
     "ai_instruction": Signal(Kind.STRONG, "Text that tries to steer an AI assistant"),
-    "typo_domain": Signal(Kind.STRONG, "Sender domain imitates the official one", locks=Action.VERIFY_SENDER),
     "fake_alert_or_bill": Signal(Kind.STRONG, "Unexpected bill, warning or official demand"),
     "unsafe_request": Signal(Kind.STRONG, "Asks for private photos or video"),
     # Medium
+    "typo_domain": Signal(Kind.MEDIUM, "Two almost identical addresses", "identity", Action.VERIFY_SENDER),
     "sender_mismatch": Signal(Kind.MEDIUM, "Sender domain is not the official one", "identity", Action.VERIFY_SENDER),
     "unknown_platform": Signal(Kind.MEDIUM, "Sends the creator to an unknown platform", "link", Action.SIGN_IN),
     "software_download": Signal(Kind.MEDIUM, "Asks to install software outside a store", "link", Action.OPEN_FILE),
@@ -55,6 +55,8 @@ SIGNALS: dict[str, Signal] = {
     "unusual_pay": Signal(Kind.MEDIUM, "Pay is far above the creator's size", "money"),
     "crypto_pay": Signal(Kind.MEDIUM, "Pays in crypto or gift cards", "money"),
     "pressure": Signal(Kind.MEDIUM, "Threatens to cancel within hours", "behavior"),
+    "address_change": Signal(
+        Kind.MEDIUM, "Says it now uses a different address", "behavior", Action.VERIFY_SENDER),
     "evasive_terms": Signal(Kind.MEDIUM, "Avoids basic details", "behavior"),
     # Hold
     "account_connect": Signal(Kind.HOLD, "Trusted platform asks to connect an account", locks=Action.SIGN_IN),
@@ -63,8 +65,6 @@ SIGNALS: dict[str, Signal] = {
         Kind.HOLD, "Asks for bank or ID details before a contract", locks=Action.SHARE_DETAILS),
     "free_address": Signal(
         Kind.HOLD, "Says it is a company but writes from a personal address", locks=Action.VERIFY_SENDER),
-    "address_change": Signal(
-        Kind.HOLD, "Says it now uses a different address", locks=Action.VERIFY_SENDER),
     "payment_change": Signal(Kind.HOLD, "Bank or payment details changed", locks=Action.CHANGE_PAYOUT),
     "buy_first_platform": Signal(Kind.HOLD, "Official buy-first reimbursement", locks=Action.PAY),
     "unread_content": Signal(Kind.HOLD, "Key details are only in a file, image or link", locks=Action.OPEN_FILE),

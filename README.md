@@ -12,7 +12,7 @@ Built for OVO Hack 48, track "Reply in 5 minutes".
 3. **Code** applies fixed rules: `deal`, `spam` or `scam`. Same evidence, same answer.
 4. **Code** locks risky actions (sign in, open a file, pay, share bank details), even on a deal.
 5. **Claude** drafts a reply. Drafts with numbers or links that are not in the email are flagged.
-6. **A person** approves. The app cannot send email, open links or open files.
+6. **A person** approves. The app cannot send email, open links or run files.
 
 If a scam signal cannot be proven, the email goes to a person. It never becomes a deal.
 
@@ -34,6 +34,7 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - In a narrow window it is just a small list, made to sit next to an email app. Click an email and a side panel opens with the reasons and the reply. **Show email** puts the email in the middle.
 - Every decision shows the sentence that caused it. Click it to find it in the email.
 - Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
+- **Check a file safely** takes the text and links out of a PDF, Word or text file in a separate process and reads them with the email. Programs, macros and scripts are flagged. Locked archives and pictures are reported as not checked, never as fine. Try it with `data/files/brief_with_hidden_login.pdf`.
 - Approving copies the reply. Nothing is sent. Edits that add new numbers, links or contacts need a second confirmation.
 
 ## Data

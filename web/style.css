@@ -73,7 +73,10 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 #email details { margin-top: 18px; color: var(--muted); }
 #email summary { cursor: pointer; font-weight: 600; }
 #email details .text { margin-top: 8px; font-size: 16px; }
-.file { display: inline-block; margin: 16px 8px 0 0; padding: 5px 12px; border: 1px solid #b9b4a6; border-radius: 8px; font-size: 15px; }
+.files { margin-top: 32px; max-width: 66ch; padding-top: 18px; border-top: 1px solid var(--line); }
+.file { padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); overflow-wrap: anywhere; }
+.file > .quiet:nth-child(2) { float: right; margin-left: 12px; }
+.file.bad { border-color: var(--scam); background: var(--scam-soft); }
 mark { color: inherit; padding: 2px 3px; border-radius: 4px; background: var(--check-soft); }
 mark.strong { background: #f3b3a5; }
 mark.active { outline: 3px solid var(--ink); }
@@ -88,7 +91,7 @@ mark.active { outline: 3px solid var(--ink); }
 .verdict.scam { background: var(--scam-soft); color: var(--scam); }
 .verdict.spam, .verdict.reading { background: var(--spam-soft); color: var(--spam); }
 #assistant section { padding-top: 22px; }
-#assistant h3, .offer h3 { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
+#assistant h3, .offer h3, .files h3 { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
 #assistant h3 label { font: inherit; }
 .why { list-style: none; display: grid; gap: 6px; }
 .why button { width: 100%; text-align: left; padding: 10px 14px; border-color: var(--line); background: var(--page); }

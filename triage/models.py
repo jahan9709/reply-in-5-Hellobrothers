@@ -13,6 +13,16 @@ class Creator(BaseModel):
     followers: int | None = None
 
 
+class FileReport(BaseModel):
+    """What was found inside an attachment. `unread` says why nothing could be checked."""
+
+    name: str
+    text: str = ""
+    links: list[str] = Field(default_factory=list)
+    dangers: list[str] = Field(default_factory=list)
+    unread: str | None = None
+
+
 class Email(BaseModel):
     id: str
     creator: Creator = Field(default_factory=Creator)
@@ -21,6 +31,7 @@ class Email(BaseModel):
     reply_to: str | None = None
     subject: str = ""
     attachments: list[str] = Field(default_factory=list)
+    files: list[FileReport] = Field(default_factory=list)
     earlier: str = ""
     body: str
 
@@ -28,6 +39,8 @@ class Email(BaseModel):
         """Everything a quote may legitimately come from."""
         parts = [self.from_name, self.from_email, self.reply_to or "", self.subject,
                  *self.attachments, self.earlier, self.body]
+        for file in self.files:
+            parts += [file.name, file.text, *file.links]
         return "\n".join(p for p in parts if p)
 
 

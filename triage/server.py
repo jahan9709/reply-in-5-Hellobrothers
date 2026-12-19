@@ -2,6 +2,8 @@
 
 There is deliberately no endpoint that sends email, opens a link or opens a file.
 """
+import base64
+import binascii
 import time
 import uuid
 from pathlib import Path
@@ -26,6 +28,11 @@ class NewEmail(BaseModel):
     from_email: str = Field(min_length=3, max_length=320)
     subject: str = Field("", max_length=500)
     body: str = Field(min_length=1, max_length=20_000)
+
+
+class FileRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    data: str = Field(max_length=7_000_000)  # base64 of at most 5 MB
 
 
 class VerifyRequest(BaseModel):
@@ -69,6 +76,15 @@ def get_inbox():
 @app.post("/api/emails")
 def add_email(new: NewEmail):
     return inbox.add(Email(id=uuid.uuid4().hex[:8], **new.model_dump()))
+
+
+@app.post("/api/emails/{id}/files")
+def check_file(id: str, request: FileRequest):
+    try:
+        data = base64.b64decode(request.data, validate=True)
+    except binascii.Error:
+        raise Refused("The file did not arrive complete") from None
+    return inbox.check_file(id, request.name, data)
 
 
 @app.post("/api/emails/{id}/verify")

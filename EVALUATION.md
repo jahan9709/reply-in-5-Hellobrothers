@@ -33,3 +33,5 @@ Three of the four "spam" emails offer a commission or a free course for promotio
 
 After this test: a thin offer from a named brand is now shown to a person, and an exchange without money counts as a collaboration.
 All emails above are now known to us, so the next score needs new ones.
+
+Later the same day, a similar address alone was changed from "scam" to "check first", and attachments can be checked. Rerunning the known emails kept 29 of 30 scams and 28 of 30 deals. These are not new test results.

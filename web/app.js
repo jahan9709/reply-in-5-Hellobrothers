@@ -144,12 +144,44 @@ function renderEmail(item) {
     el("p", { class: "sender" }, ...marked(sender, findings)),
     el("p", { class: "quiet" }, `To ${email.creator.name}`,
       email.creator.followers ? `, ${email.creator.followers.toLocaleString("en-US")} followers` : ""),
-    ...email.attachments.map((name) => el("span", { class: "file" }, ...marked(name, findings))),
     el("p", { class: "text" }, ...marked(email.body, findings)),
     ...(email.earlier ? [el("details", { open: true }, el("summary", {}, "Earlier messages"),
       el("p", { class: "text" }, ...marked(email.earlier, findings)))] : []),
     ...(isDeal(item) ? [renderTerms(result.terms)] : []),
+    renderFiles(item, findings),
   );
+}
+
+// Attachments are sent to our own server, which takes out text and links without running anything.
+function renderFiles(item, findings) {
+  const { email } = item;
+  const error = el("p", { class: "error", role: "alert" });
+  const input = el("input", { type: "file", hidden: true, onchange: () => {
+    const file = input.files[0];
+    if (!file) return;
+    act(button, error, async () => {
+      if (file.size > 5_000_000) throw new Error("Choose a file under 5 MB.");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let text = "";
+      for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+      await api(`emails/${email.id}/files`, { name: file.name, data: btoa(text) });
+    });
+  } });
+  const button = el("button", { onclick: () => input.click() }, "Check a file safely");
+  const read = Object.fromEntries(email.files.map((f) => [f.name, f]));
+  const rows = email.attachments.map((name) => {
+    const file = read[name];
+    const state = !file ? "Not checked" : file.dangers.length ? "Dangerous" : file.unread ? "Could not be checked" : "Text read";
+    return el("div", { class: `file ${file?.dangers.length ? "bad" : ""}` },
+      el("strong", {}, ...marked(name, findings)), el("span", { class: "quiet" }, state),
+      ...(file?.dangers ?? []).map((d) => el("p", { class: "error" }, d)),
+      file?.unread ? el("p", {}, file.unread) : null,
+      file?.links.length ? el("p", { class: "quiet" }, "Links inside: ", ...marked(file.links.join("  "), findings)) : null,
+      file?.text ? el("details", {}, el("summary", {}, "Text inside"), el("p", { class: "text" }, ...marked(file.text, findings))) : null);
+  });
+  return el("section", { class: "files" }, el("h3", {}, "Files"), rows, error,
+    el("div", { class: "buttons" }, input, item.approved_at || !item.result ? null : button,
+      el("span", { class: "quiet" }, "The file is not run. Its text is read by Claude.")));
 }
 
 // In a small window the email opens between the list and the panel, on request.

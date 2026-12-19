@@ -21,6 +21,8 @@ def found(*codes, status="present"):
     (["crypto_pay", "chat_only", "pressure"], "scam", False),
     (["unknown_platform", "software_download", "chat_only"], "deal", True),  # two groups, not three
     (["account_connect"], "deal", True),
+    (["typo_domain"], "deal", True),  # real companies can own similar domains
+    (["typo_domain", "address_change"], "scam", False),
     (["payment_change"], "deal", True),
 ])
 def test_signals_decide_the_label(codes, label, review):

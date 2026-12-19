@@ -6,3 +6,4 @@ python-dotenv
 tldextract
 pytest
 httpx
+pypdf

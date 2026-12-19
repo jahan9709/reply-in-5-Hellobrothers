@@ -13,6 +13,8 @@
 - Asked to think like a scammer first. That led to locking risky actions even when the label says "deal".
 - Decided that asking for a passport or bank details is a scam from a stranger, but needs a check when there is a real earlier conversation.
 - Tested it with my own emails and found that a "Samsung" offer from Gmail gave the wrong reason. A personal address now asks for a check, but is never a scam by itself.
+- Pointed out that real companies also own similar addresses, so a similar address alone asks for a check and is not a scam.
+- Asked for a way to check attachments, because a scam can hide inside a harmless-looking PDF.
 - Focused the test emails on brand collaborations instead of general phishing.
 
 ## Reused code

@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from .claude import ClaudeUnavailable
 from .evidence import normalize
+from .files import inspect
 from .models import Email, Label
 from .pipeline import Result, process
 from .reply import Draft, draft_reply, find_problems
@@ -80,6 +81,21 @@ class Inbox:
             item = self._items[email.id] = Item(email=email, received_at=time.time())
             self._save()
         self._pool.submit(self._process, email.id)
+        return item.view()
+
+    def check_file(self, id: str, name: str, data: bytes) -> dict:
+        """Inspect one attachment, then read the whole email again with what was found."""
+        item = self._read_item(id)
+        if item.approved_at:
+            raise Refused("The reply is already approved")
+        report = inspect(name, data)
+        with self._lock:
+            files = [f for f in item.email.files if f.name != name] + [report]
+            names = list(dict.fromkeys([*item.email.attachments, name]))
+            item.email = item.email.model_copy(update={"files": files, "attachments": names})
+            item.result, item.corrected_label = None, None
+            self._save()
+        self._pool.submit(self._process, id)
         return item.view()
 
     def verify(self, id: str, action: str, person: str, contact: str) -> dict:

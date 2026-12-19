@@ -79,10 +79,11 @@ def check_free_address(email: Email, for_company: bool, admits_no_website: bool)
 
 
 def check_files(email: Email) -> list[Finding]:
-    text = f"{email.earlier}\n{email.body}"
+    text = "\n".join([email.earlier, email.body, *(file.text for file in email.files)])
     found = [name for name in email.attachments if RISKY_FILE.search(name)]
     if PASSWORD_GIVEN.search(text):
         found += [name for name in email.attachments if ARCHIVE.search(name)]
+    found += [file.name for file in email.files if file.dangers]
     return [Finding(code="dangerous_file", quote=name, source="code") for name in dict.fromkeys(found)]
 
 
