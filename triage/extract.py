@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .claude import ask
+from .ai import ask
 from .models import Email, Facts
 from .signals import TRUSTED_PLATFORMS
 

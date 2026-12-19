@@ -1,7 +1,7 @@
 import pytest
 
 from triage import pipeline
-from triage.claude import ClaudeUnavailable
+from triage.ai import AIUnavailable
 from triage.extract import Extraction
 from triage.models import DealTerms, Decision, Email
 from triage.reply import VERIFY_LINES, Draft, draft_reply, find_problems
@@ -67,7 +67,7 @@ def test_invented_terms_are_dropped_and_reported():
 
 def test_failed_call_is_unprocessed_not_spam(monkeypatch):
     def fail(_):
-        raise ClaudeUnavailable("down")
+        raise AIUnavailable("down")
     monkeypatch.setattr(pipeline, "extract", fail)
     result = pipeline.process(EMAIL)
     assert result.status == "unprocessed" and result.decision is None

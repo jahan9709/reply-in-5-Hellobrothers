@@ -21,7 +21,7 @@ If a scam signal cannot be proven, the email goes to a person. It never becomes 
 ```
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt      # macOS/Linux: .venv/bin/pip
-copy .env.example .env                              # then add your ANTHROPIC_API_KEY
+copy .env.example .env                              # then add ANTHROPIC_API_KEY or GEMINI_API_KEY
 .venv\Scripts\python -m uvicorn triage.server:app    # then open http://localhost:8000
 .venv\Scripts\python -m pytest
 ```
@@ -39,11 +39,15 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - **Check a file safely** takes the text and links out of a PDF, Word or text file in a separate process and reads them with the email. Programs, macros and scripts are flagged. Locked archives and pictures are reported as not checked, never as fine. Try it with `data/files/Nordlane_brief.pdf`.
 - Approving copies the reply. Nothing is sent. Edits that add new numbers, links or contacts need a second confirmation.
 
+## Claude or Gemini
+
+Put `GEMINI_API_KEY` in `.env` to read new emails with Google Gemini instead of Claude. It has a free tier, but Google may use what is sent there, so use made-up emails only. The rules, locks and checks are the same code for both. **All scores in EVALUATION.md are Claude's. Gemini has not been scored.**
+
 ## Without an API key
 
 The app opens and the demo works without a key or credit. The sample and practice emails come with the results Claude gave in earlier runs (`data/saved_results.jsonl`), and the screen says so. The practice results are from test 4, mistakes included.
 
-- **Needs Claude:** reading an email you add yourself, and writing a tailored reply. A new email is shown as "could not be read", never as safe or spam.
+- **Needs an AI:** reading an email you add yourself, and writing a tailored reply. A new email is shown as "could not be read", never as safe or spam.
 - **Works without it:** the rules, locks, approvals, file inspection, and a check for account sign-in requests hidden in a file. Deals get a basic reply written without AI that only asks for missing terms.
 
 ## Data

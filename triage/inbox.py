@@ -7,7 +7,7 @@ from threading import RLock
 
 from pydantic import BaseModel, Field
 
-from .claude import ClaudeUnavailable
+from .ai import AIUnavailable
 from .evidence import normalize
 from .files import inspect
 from .models import Email, Label
@@ -205,7 +205,7 @@ class Inbox:
         try:
             verified = [v.action for v in item.verifications]
             reply, error = draft_reply(item.email, decision, item.result.terms, verified), None
-        except ClaudeUnavailable as failure:
+        except AIUnavailable as failure:
             reply, error = basic_reply(item.email, item.result.terms), f"No new draft: {failure}"
         with self._lock:
             item.result.reply, item.result.error = reply, error

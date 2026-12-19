@@ -3,7 +3,8 @@
 | Tool | Role |
 | --- | --- |
 | Claude Code (Opus 5.5) | Research, planning, and writing the code, tests and docs with me |
-| Claude API (Opus 5.5) | Inside the app: finds signals and terms with quotes, drafts replies |
+| Claude API (Opus 5.5) | Inside the app: finds signals and terms with quotes, drafts replies. All test scores are from it |
+| Google Gemini API (free tier) | Optional replacement inside the app for new emails. Not scored |
 | Adaption | Generates synthetic emails for testing. Its answers are suggestions that I check; a first batch of 20 had no spam and did not follow the signal codes |
 
 ## My decisions

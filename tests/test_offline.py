@@ -1,10 +1,10 @@
-"""The app must stay useful, and safe, when Claude cannot be reached."""
+"""The app must stay useful, and safe, when no AI can be reached."""
 from pathlib import Path
 
 import pytest
 
 from triage import claude, inbox as module, pipeline
-from triage.claude import ClaudeUnavailable
+from triage.ai import AIUnavailable
 from triage.inbox import Inbox, Saved, load_saved
 from triage.models import Decision, DealTerms, Email
 from triage.pipeline import Result
@@ -20,7 +20,7 @@ SAVED = Result(id="a", terms=DealTerms(deadline="in January"), decision=Decision
 @pytest.fixture
 def box(tmp_path, monkeypatch):
     def no_claude(*_, **__):
-        raise ClaudeUnavailable("no credit")
+        raise AIUnavailable("no credit")
 
     monkeypatch.setattr(pipeline, "extract", no_claude)
     monkeypatch.setattr(module, "draft_reply", no_claude)
@@ -76,7 +76,7 @@ def test_missing_key_is_unavailable_not_a_crash(monkeypatch):
         raise TypeError("Could not resolve authentication method")
 
     monkeypatch.setattr(claude, "_client", client)
-    with pytest.raises(ClaudeUnavailable):
+    with pytest.raises(AIUnavailable):
         claude.ask("", "", Result)
 
 

@@ -76,7 +76,7 @@ function nameOf(item, group) {
 
 function oneLine(item, group) {
   const result = item.result;
-  if (!result) return "Claude is reading it";
+  if (!result) return "Reading it";
   if (!result.decision) return "Could not be read";
   if (group === "ready" || group === "done") return result.terms.compensation ?? "Asks for rates";
   if (group === "check") return item.open_locks.length ? LOCKS[item.open_locks[0]][1] : result.decision.review_reasons[0];
@@ -192,7 +192,7 @@ function renderFiles(item, findings) {
   });
   return el("section", { class: "files" }, el("h3", {}, "Files"), rows, error,
     el("div", { class: "buttons" }, input, item.approved_at || !item.result ? null : button,
-      el("span", { class: "quiet" }, "The file is not run. Its text is read by Claude.")));
+      el("span", { class: "quiet" }, "The file is not run. Only its text is read.")));
 }
 
 // In a small window the email opens between the list and the panel, on request.
@@ -216,13 +216,13 @@ function explain(item, group) {
   const seconds = item.result?.seconds;
   if (group === "done") return `Reply approved ${clock(waited(item))} after the email arrived.`;
   if (group === "reading") return "This takes a few seconds.";
-  if (!item.result.decision) return "Claude could not read this email. Read it yourself.";
+  if (!item.result.decision) return `The email could not be read by ${item.result.read_by}. Read it yourself.`;
   const when = item.result.saved ? " Saved result from an earlier run." : "";
   if (group === "scam") return `Do not reply.${when}`;
   if (group === "spam") return `No reply needed.${when}`;
   if (group === "check") return (item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.") + when;
-  if (when) return `Saved result from an earlier run. Claude read it in ${Math.round(seconds)} seconds.`;
-  return `The reply was ready in ${Math.round(seconds)} seconds.`;
+  if (when) return `Saved result from an earlier run. ${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
+  return `Read by ${item.result.read_by}. The reply was ready in ${Math.round(seconds)} seconds.`;
 }
 
 function renderWhy(decision) {

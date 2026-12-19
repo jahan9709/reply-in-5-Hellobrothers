@@ -6,8 +6,8 @@ import time
 
 from pydantic import BaseModel
 
-from . import checks
-from .claude import ClaudeUnavailable
+from . import ai, checks
+from .ai import AIUnavailable
 from .evidence import is_quoted
 from .extract import Extraction, ReportedSignal, extract
 from .models import DealTerms, Decision, Email, Finding
@@ -25,7 +25,8 @@ class Result(BaseModel):
     dropped_terms: list[str] = []
     reply: Reply | None = None
     seconds: float = 0
-    saved: bool = False  # read by Claude in an earlier run, not just now
+    read_by: str = "Claude"
+    saved: bool = False  # read in an earlier run, not just now
 
 
 def _code_for(signal: ReportedSignal, email: Email, we_replied: bool) -> str:
@@ -90,15 +91,15 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
 
 def process(email: Email, with_reply: bool = True) -> Result:
     start = time.perf_counter()
-    result = Result(id=email.id)
+    result = Result(id=email.id, read_by=ai.name())
     try:
         result.decision, result.terms, result.dropped_terms = judge(email, extract(email))
-    except ClaudeUnavailable as error:
+    except AIUnavailable as error:
         result.status, result.error = "unprocessed", str(error)
     if with_reply and result.decision:
         try:
             result.reply = draft_reply(email, result.decision, result.terms)
-        except ClaudeUnavailable as error:
+        except AIUnavailable as error:
             result.error = f"No draft: {error}"
             result.reply = basic_reply(email, result.terms) if result.decision.label == "deal" else None
     result.seconds = round(time.perf_counter() - start, 1)
@@ -106,7 +107,7 @@ def process(email: Email, with_reply: bool = True) -> Result:
 
 
 def recheck_files(email: Email, before: Result) -> Result:
-    """A file was added but Claude is not available: keep the earlier reading and add what code can see."""
+    """A file was added but no AI is available: keep the earlier reading and add what code can see."""
     found = checks.check_files(email) + checks.check_file_login(email)
     result = before.model_copy(deep=True)
     decision = result.decision
@@ -117,5 +118,5 @@ def recheck_files(email: Email, before: Result) -> Result:
         result.reply = None
     else:
         decision.needs_review = True
-        decision.review_reasons.append("Claude has not read the file. Only the automatic file checks were done")
+        decision.review_reasons.append("No AI has read the file. Only the automatic file checks were done")
     return result

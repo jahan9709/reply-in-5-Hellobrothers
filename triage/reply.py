@@ -5,7 +5,7 @@ import re
 from pydantic import BaseModel
 
 from .checks import hosts
-from .claude import ask
+from .ai import ask
 from .evidence import normalize
 from .models import Decision, DealTerms, Email
 
