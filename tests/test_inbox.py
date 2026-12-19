@@ -2,7 +2,7 @@ import pytest
 
 from triage import inbox as module
 from triage.inbox import Inbox, Refused
-from triage.models import DealTerms, Decision, Email
+from triage.models import DealTerms, Decision, Email, FileReport
 from triage.pipeline import Result
 from triage.reply import Reply
 
@@ -60,3 +60,17 @@ def test_restarting_the_demo_clears_decisions(box):
     box.verify("a", "pay", "Dana", "+00 1234 5678")
     item = box.restart()[0]
     assert item["open_locks"] == ["pay"] and item["result"]["reply"]["kind"] == "verify"
+
+
+def test_checking_a_file_reads_the_email_again_and_restart_undoes_it(box, monkeypatch):
+    again = Inbox(box._store)
+    monkeypatch.setattr(module, "inspect", lambda name, data: FileReport(name=name, text="Sign in here"))
+    again.check_file("a", "brief.pdf", b"x")
+    again._pool.shutdown(wait=True)
+    item = again.view()[0]
+    assert item["email"]["files"][0]["text"] == "Sign in here" and item["result"]
+
+    fresh = Inbox(box._store)
+    fresh.restart()
+    fresh._pool.shutdown(wait=True)
+    assert fresh.view()[0]["email"]["files"] == [] and fresh.view()[0]["result"]

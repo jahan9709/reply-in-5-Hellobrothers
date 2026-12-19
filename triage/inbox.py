@@ -141,16 +141,23 @@ class Inbox:
             return item.view()
 
     def restart(self) -> list[dict]:
-        """Start the demo over: same analysis, no approvals, the clock at zero."""
+        """Start the demo over: no approvals, no checked files, the clock at zero."""
         with self._lock:
             changed = [i for i in self._items.values() if i.verifications or i.corrected_label]
             for item in self._items.values():
                 item.received_at = time.time()
                 item.corrected_label = item.approved_at = item.approved_text = None
                 item.verifications = []
+            with_files = [i for i in self._items.values() if i.email.files]
+            for item in with_files:
+                item.email = item.email.model_copy(update={"files": []})
+                item.result = None
             self._save()
+        for item in with_files:
+            self._pool.submit(self._process, item.email.id)
         for item in changed:
-            self._redraft(item)
+            if item not in with_files:
+                self._redraft(item)
         return self.view()
 
     def _read_item(self, id: str) -> Item:

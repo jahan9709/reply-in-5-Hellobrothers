@@ -41,5 +41,5 @@ GOOD_BRIEF = pdf(["Copperpan January campaign brief", "One 60 second integration
 if __name__ == "__main__":
     folder = Path("data/files")
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "brief_with_hidden_login.pdf").write_bytes(SCAM_BRIEF)
-    (folder / "brief_normal.pdf").write_bytes(GOOD_BRIEF)
+    (folder / "Nordlane_brief.pdf").write_bytes(SCAM_BRIEF)
+    (folder / "Copperpan_brief.pdf").write_bytes(GOOD_BRIEF)
