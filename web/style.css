@@ -42,6 +42,8 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 #sidebar { background: var(--page); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
 #sidebar h1 { font-size: 27px; line-height: 1; padding: 24px 20px 12px; letter-spacing: -.045em; font-weight: 600; }
 #sidebar h1 i { font-family: var(--serif); font-weight: 500; font-size: 1.45em; letter-spacing: 0; }
+#summary { display: grid; padding: 0 20px 6px; font-size: 14px; color: var(--muted); }
+#summary b { color: var(--ink); }
 #list { flex: 1; }
 #list h2 { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 18px 20px 8px; display: flex; align-items: center; gap: 8px; }
 #list h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
@@ -65,6 +67,8 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .mail .clock.late { color: var(--scam); font-weight: 700; }
 .sidebar-actions { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 14px 20px; background: var(--page); border-top: 1px solid var(--line); }
 
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair button { padding: 10px 4px; font-size: 15px; }
 #feed-note { margin: -2px 0 2px; font-size: 13px; text-align: center; }
 .arriving #feed-note::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--scam); }
 
@@ -120,6 +124,17 @@ dialog form, fieldset { display: grid; gap: 14px; }
 fieldset { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 fieldset:disabled { opacity: .45; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+#scores-text { margin-bottom: 20px; }
+#scores-text h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.04em; font-weight: 600; margin-bottom: 6px; }
+#scores-text h3 { margin: 20px 0 6px; font-size: 16px; }
+#scores-text ul { padding-left: 20px; display: grid; gap: 4px; }
+#scores-text table { width: 100%; margin-top: 18px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#scores-text th, #scores-text td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+#scores-text th:first-child { text-align: left; }
+#scores-text thead th { font-size: 14px; font-weight: 400; color: var(--muted); }
+#scores-text .right { background: var(--deal-soft); font-weight: 700; }
+#scores-text .wrong { background: var(--check-soft); font-weight: 700; }
 
 .panel-buttons { display: none; }
 

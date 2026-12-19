@@ -12,12 +12,16 @@
 <body>
   <nav id="sidebar" aria-label="Inbox">
     <h1>Reply in <i>5</i></h1>
+    <p id="summary"></p>
     <div id="list"></div>
     <div class="sidebar-actions">
       <button id="feed" class="main-button">Start</button>
       <p id="feed-note" class="quiet" role="status"></p>
       <button id="add">Add an email</button>
-      <button id="restart">Start over</button>
+      <div class="pair">
+        <button id="restart">Start over</button>
+        <button id="scores">Test results</button>
+      </div>
     </div>
   </nav>
   <main id="email" aria-label="Email"></main>
@@ -44,12 +48,19 @@
         <label>Subject <input name="subject"></label>
         <label>Email text <textarea name="body" rows="6" required></textarea></label>
       </fieldset>
+      <label>Earlier messages with this sender, if any
+        <textarea name="earlier" rows="3" placeholder="Mia: My rate is $1,500.&#10;Dana: Thanks, let me check."></textarea></label>
       <p class="error" role="alert"></p>
       <div class="buttons">
         <button class="main-button">Read this email</button>
         <button type="button" data-close>Cancel</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="scores-dialog" aria-labelledby="scores-title">
+    <div id="scores-text"></div>
+    <div class="buttons"><button type="button" data-close>Close</button></div>
   </dialog>
 
   <script src="/web/app.js" type="module"></script>

@@ -17,6 +17,7 @@ from .eml import read_eml
 from .feed import Feed, PracticeEmails
 from .inbox import Inbox, Refused, load_saved
 from .models import Creator, Email, Label
+from .score import compare
 from .signals import SIGNALS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,11 +36,13 @@ class NewEmail(BaseModel):
     from_email: str = Field(min_length=3, max_length=320)
     subject: str = Field("", max_length=500)
     body: str = Field(min_length=1, max_length=20_000)
+    earlier: str = Field("", max_length=20_000)
 
 
 class OriginalEmail(BaseModel):
     creator: Creator
     data: str = Field(max_length=14_000_000)  # base64 of at most 10 MB
+    earlier: str = Field("", max_length=20_000)
 
 
 class FileRequest(BaseModel):
@@ -107,7 +110,7 @@ def add_original(new: OriginalEmail):
         email = read_eml(uuid.uuid4().hex[:8], _bytes(new.data), new.creator)
     except (ValueError, LookupError) as error:  # LookupError: unknown text encoding
         raise Refused(f"The email file could not be read: {error}") from None
-    return inbox.add(email)
+    return inbox.add(email.model_copy(update={"earlier": new.earlier}) if new.earlier else email)
 
 
 @app.post("/api/emails/{id}/files")
@@ -140,6 +143,11 @@ def restart():
 def switch_feed(request: FeedRequest):
     feed.start() if request.running else feed.stop()
     return {"arriving": feed.running}
+
+
+@app.get("/api/scores")
+def scores():
+    return compare(ROOT / "data" / "test_final.jsonl", {id: row.result for id, row in saved.items()})
 
 
 @app.get("/")
