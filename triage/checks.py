@@ -8,7 +8,7 @@ import tldextract
 
 from .evidence import ZERO_WIDTH
 from .models import Creator, Email, Finding
-from .signals import FREE_MAIL, TRUSTED_PLATFORMS
+from .signals import FREE_MAIL, SHORTENERS, TRUSTED_PLATFORMS
 
 _split = tldextract.TLDExtract(suffix_list_urls=())  # bundled list, no network call
 
@@ -16,6 +16,7 @@ RISKY_FILE = re.compile(
     r"\.(exe|scr|msi|bat|cmd|com|js|vbs|ps1|jar|lnk|dmg|pkg|iso|img|apk|hta)$", re.I)
 ARCHIVE = re.compile(r"\.(zip|rar|7z|tar|gz)$", re.I)
 PASSWORD_GIVEN = re.compile(r"\b(password|passcode|pw)\b\s*(is|:|=|-)", re.I)
+NUMERIC_LINK = re.compile(r"https?://(?:\d{1,3}\.){3}\d{1,3}\b\S*", re.I)
 HOST = re.compile(r"(?:https?://|www\.|@|\b)((?:[a-z0-9-]+\.)+[a-z]{2,})\b", re.I)
 
 MAX_PER_1000_FOLLOWERS = 200
@@ -71,6 +72,30 @@ def check_mentioned_domains(email: Email) -> list[Finding]:
     return [Finding(code="typo_domain", quote=twins[0], source="code")] if twins else []
 
 
+def check_headers(email: Email) -> list[Finding]:
+    found = []
+    if email.reply_to and site(email.reply_to) != site(email.from_email):
+        found.append(Finding(code="reply_to_mismatch", quote=email.reply_to, source="code"))
+    if email.failed_checks:
+        found.append(Finding(code="failed_authentication", quote=f"{email.failed_checks[-1]} failed", source="code"))
+    return found
+
+
+def check_links(email: Email) -> list[Finding]:
+    found = []
+    for link in email.links:
+        shown = HOST.search(link.text)
+        if shown and site(shown[1]) != site(link.url):
+            found.append(Finding(code="link_mismatch", quote=link.url, source="code"))
+            break
+    text = "\n".join([email.body, *(link.url for link in email.links), *(u for f in email.files for u in f.links)])
+    numeric = NUMERIC_LINK.search(text)
+    short = next((h for h in HOST.findall(text) if h.lower() in SHORTENERS), None)
+    if numeric or short:
+        found.append(Finding(code="masked_link", quote=numeric[0] if numeric else short, source="code"))
+    return found
+
+
 def check_free_address(email: Email, for_company: bool, admits_no_website: bool) -> list[Finding]:
     """A company on a personal address needs a check, unless it openly says it has no website yet."""
     if for_company and not admits_no_website and site(email.from_email) in FREE_MAIL:
@@ -98,7 +123,7 @@ def check_pay(creator: Creator, usd_per_deliverable: float | None, quote: str | 
 
 
 def has_hidden_text(email: Email) -> bool:
-    return bool(ZERO_WIDTH.search(email.full_text()))
+    return bool(email.hidden_text or ZERO_WIDTH.search(email.full_text()))
 
 
 def hosts(text: str) -> set[str]:

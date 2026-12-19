@@ -64,6 +64,8 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
     for_company = found.sender.role != "other" or (found.facts.purpose == "collaboration" and bool(terms.brand))
     proven += mismatch or checks.check_free_address(email, for_company, found.sender.admits_no_website)
     proven += checks.check_mentioned_domains(email)
+    proven += checks.check_headers(email)
+    proven += checks.check_links(email)
     proven += checks.check_files(email)
     proven += checks.check_pay(email.creator, found.terms.usd_per_deliverable, terms.compensation)
 
@@ -73,7 +75,7 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
     decision = decide(list(best.values()), unproven, found.facts, terms)
     notes = [f"Not found in the email, so left blank: {d}" for d in dropped]
     if checks.has_hidden_text(email):
-        notes.append("The email contains invisible characters")
+        notes.append("The email contains text that readers cannot see")
     if notes:
         decision.needs_review = True
         decision.review_reasons += notes

@@ -139,17 +139,30 @@ function renderEmail(item) {
   const { email, result } = item;
   const findings = result?.decision?.findings ?? [];
   const sender = email.from_name ? `${email.from_name}, ${email.from_email}` : email.from_email;
-  $("email").replaceChildren(
+  $("email").replaceChildren(...[
     el("h2", {}, email.subject || "No subject"),
     el("p", { class: "sender" }, ...marked(sender, findings)),
     el("p", { class: "quiet" }, `To ${email.creator.name}`,
       email.creator.followers ? `, ${email.creator.followers.toLocaleString("en-US")} followers` : ""),
+    email.reply_to && email.reply_to !== email.from_email
+      ? el("p", { class: "quiet" }, "Replies go to ", ...marked(email.reply_to, findings)) : null,
     el("p", { class: "text" }, ...marked(email.body, findings)),
+    ...(email.links.length ? [el("details", { open: true }, el("summary", {}, "Where the links go"),
+      ...email.links.map((link) => el("p", { class: "link" }, `${link.text || "Picture"}: `, ...marked(link.url, findings))))] : []),
+    ...(email.hidden_text ? [el("details", { open: true }, el("summary", {}, "Text the reader cannot see"),
+      el("p", {}, ...marked(email.hidden_text, findings)))] : []),
     ...(email.earlier ? [el("details", { open: true }, el("summary", {}, "Earlier messages"),
       el("p", { class: "text" }, ...marked(email.earlier, findings)))] : []),
     ...(isDeal(item) ? [renderTerms(result.terms)] : []),
     renderFiles(item, findings),
-  );
+  ].filter(Boolean));
+}
+
+async function base64(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
 }
 
 // Attachments are sent to our own server, which takes out text and links without running anything.
@@ -161,10 +174,7 @@ function renderFiles(item, findings) {
     if (!file) return;
     act(button, error, async () => {
       if (file.size > 5_000_000) throw new Error("Choose a file under 5 MB.");
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      let text = "";
-      for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
-      await api(`emails/${email.id}/files`, { name: file.name, data: btoa(text) });
+      await api(`emails/${email.id}/files`, { name: file.name, data: await base64(file) });
     });
   } });
   const button = el("button", { onclick: () => input.click() }, "Check a file safely");
@@ -365,16 +375,21 @@ $("add-dialog").querySelector("form").addEventListener("submit", (event) => {
   const form = event.target;
   const f = Object.fromEntries(new FormData(form));
   act(event.submitter, form.querySelector(".error"), async () => {
-    const item = await api("emails", {
-      creator: { name: f.creator, platform: f.platform, niche: f.niche, followers: f.followers ? Number(f.followers) : null },
-      from_name: f.from_name, from_email: f.from_email, subject: f.subject, body: f.body,
+    const creator = { name: f.creator, platform: f.platform, niche: f.niche, followers: f.followers ? Number(f.followers) : null };
+    if (f.original.size > 10_000_000) throw new Error("Choose a file under 10 MB.");
+    const item = f.original.size ? await api("originals", { creator, data: await base64(f.original) }) : await api("emails", {
+      creator, from_name: f.from_name, from_email: f.from_email, subject: f.subject, body: f.body,
     });
     state.selected = item.email.id;
   }, () => {
     $("add-dialog").close();
     setTimeout(showSelected, 300);
-    ["from_name", "from_email", "subject", "body"].forEach((name) => { form.elements[name].value = ""; });
+    $("typed").disabled = false;
+    ["original", "from_name", "from_email", "subject", "body"].forEach((name) => { form.elements[name].value = ""; });
   });
+});
+$("add-dialog").querySelector("[name=original]").addEventListener("change", (event) => {
+  $("typed").disabled = event.target.files.length > 0;
 });
 $("restart").addEventListener("click", async (event) => {
   event.target.disabled = true;

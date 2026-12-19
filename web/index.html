@@ -30,11 +30,18 @@
         <label>Followers <input name="followers" type="number" min="0" value="84000"></label>
         <label>Platform <input name="platform" value="YouTube"></label>
         <label>Niche <input name="niche" value="home cooking"></label>
-        <label>Sender name <input name="from_name"></label>
-        <label>Sender email <input name="from_email" type="email" required></label>
       </div>
-      <label>Subject <input name="subject"></label>
-      <label>Email text <textarea name="body" rows="8" required></textarea></label>
+      <label>Original email file (.eml), checks the most
+        <input name="original" type="file" accept=".eml,message/rfc822"></label>
+      <fieldset id="typed">
+        <legend>Or type it in</legend>
+        <div class="two">
+          <label>Sender name <input name="from_name"></label>
+          <label>Sender email <input name="from_email" type="email" required></label>
+        </div>
+        <label>Subject <input name="subject"></label>
+        <label>Email text <textarea name="body" rows="6" required></textarea></label>
+      </fieldset>
       <p class="error" role="alert"></p>
       <div class="buttons">
         <button class="main-button">Read this email</button>

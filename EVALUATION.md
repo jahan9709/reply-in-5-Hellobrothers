@@ -49,3 +49,5 @@ Later the same day, a similar address alone was changed from "scam" to "check fi
 28 of 30 correct. Both mistakes offer free exposure in a newsletter.
 
 **Repeatability:** the 60 scam and deal emails from tests 1 and 2 were judged a second time with the same code. All 60 got the same label and the same review flag.
+
+**After test 3:** checks that need the original email file were added. Rerunning 90 known emails gave 58 of 60 scams and deals and 28 of 30 spam. Those emails are plain text, so they do not test the new header and link checks. Those have only been tried on emails we wrote ourselves. How often they flag real company mail is not known.

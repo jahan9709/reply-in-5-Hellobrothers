@@ -48,6 +48,10 @@ SIGNALS: dict[str, Signal] = {
     # Medium
     "typo_domain": Signal(Kind.MEDIUM, "Two almost identical addresses", "identity", Action.VERIFY_SENDER),
     "sender_mismatch": Signal(Kind.MEDIUM, "Sender domain is not the official one", "identity", Action.VERIFY_SENDER),
+    "failed_authentication": Signal(
+        Kind.MEDIUM, "The sender address could not be confirmed", "identity", Action.VERIFY_SENDER),
+    "link_mismatch": Signal(Kind.MEDIUM, "A link goes somewhere else than it says", "link", Action.SIGN_IN),
+    "masked_link": Signal(Kind.MEDIUM, "A shortened or numeric link hides its destination", "link", Action.SIGN_IN),
     "unknown_platform": Signal(Kind.MEDIUM, "Sends the creator to an unknown platform", "link", Action.SIGN_IN),
     "software_download": Signal(Kind.MEDIUM, "Asks to install software outside a store", "link", Action.OPEN_FILE),
     "chat_only": Signal(Kind.MEDIUM, "Insists on leaving email for a chat app", "contact"),
@@ -65,6 +69,9 @@ SIGNALS: dict[str, Signal] = {
         Kind.HOLD, "Asks for bank or ID details before a contract", locks=Action.SHARE_DETAILS),
     "free_address": Signal(
         Kind.HOLD, "Says it is a company but writes from a personal address", locks=Action.VERIFY_SENDER),
+    # Agencies and mailing services do this too, so it only asks for a check.
+    "reply_to_mismatch": Signal(
+        Kind.HOLD, "Replies go to a different company address", locks=Action.VERIFY_SENDER),
     "payment_change": Signal(Kind.HOLD, "Bank or payment details changed", locks=Action.CHANGE_PAYOUT),
     "buy_first_platform": Signal(Kind.HOLD, "Official buy-first reimbursement", locks=Action.PAY),
     "unread_content": Signal(Kind.HOLD, "Key details are only in a file, image or link", locks=Action.OPEN_FILE),
@@ -75,6 +82,11 @@ FREE_MAIL = frozenset({
     "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "icloud.com", "aol.com",
     "proton.me", "protonmail.com", "gmx.com", "mail.com", "mail.ru", "yandex.com", "qq.com", "163.com",
     "naver.com", "daum.net", "hanmail.net", "kakao.com", "nate.com", "mailbox.example", "freemail.example",
+})
+
+SHORTENERS = frozenset({
+    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly", "rebrand.ly", "cutt.ly", "shorturl.at",
+    "t.ly", "rb.gy", "han.gl", "me2.do", "vo.la", "short.example",
 })
 
 # Exact registrable domains a human has approved. File hosts never belong here.

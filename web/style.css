@@ -113,7 +113,9 @@ mark.active { outline: 3px solid var(--ink); }
 
 dialog { background: var(--white); width: min(620px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 14px; }
 dialog::backdrop { background: rgb(21 21 19 / .55); }
-dialog form { display: grid; gap: 14px; }
+dialog form, fieldset { display: grid; gap: 14px; }
+fieldset { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+fieldset:disabled { opacity: .45; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 .panel-buttons { display: none; }

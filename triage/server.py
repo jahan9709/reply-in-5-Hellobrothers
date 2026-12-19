@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .eml import read_eml
 from .inbox import Inbox, Refused
 from .models import Creator, Email, Label
 from .signals import SIGNALS
@@ -28,6 +29,11 @@ class NewEmail(BaseModel):
     from_email: str = Field(min_length=3, max_length=320)
     subject: str = Field("", max_length=500)
     body: str = Field(min_length=1, max_length=20_000)
+
+
+class OriginalEmail(BaseModel):
+    creator: Creator
+    data: str = Field(max_length=14_000_000)  # base64 of at most 10 MB
 
 
 class FileRequest(BaseModel):
@@ -78,13 +84,25 @@ def add_email(new: NewEmail):
     return inbox.add(Email(id=uuid.uuid4().hex[:8], **new.model_dump()))
 
 
-@app.post("/api/emails/{id}/files")
-def check_file(id: str, request: FileRequest):
+def _bytes(text: str) -> bytes:
     try:
-        data = base64.b64decode(request.data, validate=True)
+        return base64.b64decode(text, validate=True)
     except binascii.Error:
         raise Refused("The file did not arrive complete") from None
-    return inbox.check_file(id, request.name, data)
+
+
+@app.post("/api/originals")
+def add_original(new: OriginalEmail):
+    try:
+        email = read_eml(uuid.uuid4().hex[:8], _bytes(new.data), new.creator)
+    except (ValueError, LookupError) as error:  # LookupError: unknown text encoding
+        raise Refused(f"The email file could not be read: {error}") from None
+    return inbox.add(email)
+
+
+@app.post("/api/emails/{id}/files")
+def check_file(id: str, request: FileRequest):
+    return inbox.check_file(id, request.name, _bytes(request.data))
 
 
 @app.post("/api/emails/{id}/verify")

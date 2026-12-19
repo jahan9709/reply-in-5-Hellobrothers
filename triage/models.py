@@ -23,6 +23,13 @@ class FileReport(BaseModel):
     unread: str | None = None
 
 
+class Link(BaseModel):
+    """What the reader sees and where it really goes."""
+
+    text: str
+    url: str
+
+
 class Email(BaseModel):
     id: str
     creator: Creator = Field(default_factory=Creator)
@@ -34,11 +41,17 @@ class Email(BaseModel):
     files: list[FileReport] = Field(default_factory=list)
     earlier: str = ""
     body: str
+    # Only known when the original .eml file was given.
+    links: list[Link] = Field(default_factory=list)
+    hidden_text: str = ""
+    failed_checks: list[str] = Field(default_factory=list)
 
     def full_text(self) -> str:
         """Everything a quote may legitimately come from."""
         parts = [self.from_name, self.from_email, self.reply_to or "", self.subject,
-                 *self.attachments, self.earlier, self.body]
+                 *self.attachments, self.earlier, self.body, self.hidden_text]
+        parts += [value for link in self.links for value in (link.text, link.url)]
+        parts += [f"{name} failed" for name in self.failed_checks]
         for file in self.files:
             parts += [file.name, file.text, *file.links]
         return "\n".join(p for p in parts if p)

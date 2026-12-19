@@ -15,6 +15,7 @@
 - Tested it with my own emails and found that a "Samsung" offer from Gmail gave the wrong reason. A personal address now asks for a check, but is never a scam by itself.
 - Pointed out that real companies also own similar addresses, so a similar address alone asks for a check and is not a scam.
 - Asked for a way to check attachments, because a scam can hide inside a harmless-looking PDF.
+- Brought a checklist written with another AI assistant. Five checks from it were missing and were added: reply address, real link address, shortened links, failed sender authentication, and "ignore the security warning".
 - Focused the test emails on brand collaborations instead of general phishing.
 
 ## Reused code
