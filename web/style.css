@@ -39,12 +39,15 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 /* Sidebar */
-#sidebar { background: var(--page); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+#sidebar { background: var(--page); border-right: 1px solid var(--line); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 #sidebar h1 { font-size: 27px; line-height: 1; padding: 24px 20px 12px; letter-spacing: -.045em; font-weight: 600; }
 #sidebar h1 i { font-family: var(--serif); font-weight: 500; font-size: 1.45em; letter-spacing: 0; }
 #summary { display: grid; padding: 0 20px 6px; font-size: 14px; color: var(--muted); }
 #summary b { color: var(--ink); }
-#list { flex: 1; }
+#list { flex: 1; min-height: 0; overflow-y: auto; }
+/* Scams and spam stay in view at the bottom of a long list. */
+#list h2.scam, #list h2.spam { position: sticky; z-index: 1; top: 0; bottom: 0; height: 42px; padding-block: 8px; background: var(--page); border-top: 1px solid var(--line); }
+#list h2.scam:has(~ h2.spam) { bottom: 42px; }
 #list h2 { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 18px 20px 8px; display: flex; align-items: center; gap: 8px; }
 #list h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
 .fold { flex: 1; display: flex; justify-content: space-between; padding: 2px 0; border: 0; border-radius: 4px; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; }
@@ -61,7 +64,7 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .mail.check { --tone: #d08a12; --soft: var(--check-soft); }
 .mail.scam { --tone: #c8301c; --soft: var(--scam-soft); }
 .mail.spam, .mail.reading { --tone: #9a9587; --soft: var(--spam-soft); }
-.mail { scroll-margin-block: 60px 140px; }
+.mail { scroll-margin-block: 50px 92px; }
 .mail:hover { background: #e4e0d4; }
 .mail[aria-current="true"] { background: var(--soft); box-shadow: inset 0 0 0 2px var(--tone); }
 .mail strong, .mail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -74,9 +77,9 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .mail[aria-current="true"] span { color: var(--ink); }
 .mail .clock { font-family: var(--mono); font-size: 13px; }
 .mail .clock.late { color: var(--scam); font-weight: 700; }
-.sidebar-actions { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 14px 20px; background: var(--page); border-top: 1px solid var(--line); }
+.sidebar-actions { display: grid; gap: 8px; padding: 14px 20px; background: var(--page); border-top: 1px solid var(--line); }
 
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .pair button { padding: 10px 4px; font-size: 15px; }
 #gmail-note { margin: -2px 0 2px; font-size: 13px; text-align: center; }
 #feed-note { margin: -2px 0 2px; font-size: 13px; text-align: center; }

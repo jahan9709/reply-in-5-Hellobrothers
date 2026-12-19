@@ -128,7 +128,8 @@ function groupTitle(key, text) {
       if (!state.folded.delete(key)) state.folded.add(key);
       localStorage.setItem("folded", JSON.stringify([...state.folded]));
       renderList();
-      $(`fold-${key}`).focus();
+      $(`fold-${key}`).focus({ preventScroll: true });
+      if (!state.folded.has(key)) document.querySelector(`.mail.${key}`)?.scrollIntoView({ block: "start" });
     },
   }, text));
 }
@@ -484,7 +485,7 @@ async function refresh(force = false) {
 function showFeed(arriving) {
   state.arriving = arriving;
   $("feed").textContent = arriving ? "Stop" : "Start";
-  $("feed-note").textContent = arriving ? "Practice emails with saved results are arriving" : "Practice emails are paused";
+  $("feed-note").textContent = arriving ? "Practice emails arriving (saved results)" : "Practice emails are paused";
   document.body.classList.toggle("arriving", arriving);
 }
 
