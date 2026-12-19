@@ -149,19 +149,7 @@ function renderList() {
     )),
   ]);
   $("list").replaceChildren(...nodes.flat(2));
-  renderSummary();
   tick();
-}
-
-function renderSummary() {
-  const scams = state.items.filter((i) => groupOf(i) === "scam").length;
-  const approved = state.items.filter((i) => i.approved_at);
-  const quick = approved.filter((i) => waited(i) <= TARGET_SECONDS).length;
-  $("summary").replaceChildren(
-    el("span", {}, el("b", {}, String(scams)), scams === 1 ? " scam caught" : " scams caught"),
-    el("span", {}, ...(approved.length
-      ? [el("b", {}, `${quick} of ${approved.length}`), " replies approved within 5 minutes"]
-      : ["No replies approved yet"])));
 }
 
 function tick() {
@@ -545,36 +533,8 @@ $("add-dialog").querySelector("form").addEventListener("submit", (event) => {
 $("add-dialog").querySelector("[name=original]").addEventListener("change", (event) => {
   $("typed").disabled = event.target.files.length > 0;
 });
-// Counted by the server from the saved test answers, not typed in here.
-function renderScores(s) {
-  const labels = ["deal", "spam", "scam"];
-  const name = (label) => label[0].toUpperCase() + label.slice(1);
-  const marked = s.mistakes.filter((m) => m.marked).length;
-  $("scores-text").replaceChildren(
-    el("h2", { id: "scores-title" }, `${s.correct} of ${s.total} correct`),
-    el("p", {}, `On emails the assistant had never seen. ${marked === s.mistakes.length ? `All ${marked}` : `${marked} of the ${s.mistakes.length}`} mistakes were marked for a person to check.`),
-    el("table", {},
-      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Really a"), labels.map((l) => el("th", { scope: "col" }, `Called ${l}`)))),
-      el("tbody", {}, labels.map((row) => el("tr", {}, el("th", { scope: "row" }, name(row)),
-        labels.map((col) => el("td", { class: row === col ? "right" : s.table[row][col] ? "wrong" : "" }, String(s.table[row][col]))))))),
-    el("h3", {}, "The mistakes"),
-    el("ul", {}, s.mistakes.map((m) => el("li", {}, `${m.subject} `,
-      el("span", { class: "quiet" }, `${name(m.expected)}, called ${m.got}${m.marked ? ", marked for a check" : ""}`)))),
-    el("h3", {}, "Please note"),
-    el("ul", {},
-      el("li", {}, "All test emails are made up. A real inbox may give a different score."),
-      el("li", {}, "Claude read these emails. Gemini has not been tested this way."),
-      el("li", {}, "Two rules were improved after this test. The new version has no score yet.")));
-}
-
-$("scores").addEventListener("click", async (event) => {
-  event.target.disabled = true;
-  try {
-    renderScores(await api("scores"));
-    $("scores-dialog").showModal();
-  } finally { event.target.disabled = false; }
-});
-$("scores-dialog").querySelector("[data-close]").addEventListener("click", () => $("scores-dialog").close());
+// Only for filming a demo again: open the page with ?demo.
+$("restart").hidden = !new URLSearchParams(location.search).has("demo");
 $("restart").addEventListener("click", async (event) => {
   event.target.disabled = true;
   try { await api("restart", {}); state.edits = {}; state.steps = {}; await refresh(true); } finally { event.target.disabled = false; }

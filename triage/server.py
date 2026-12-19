@@ -19,7 +19,6 @@ from .gmail import PREFIX, GmailEmails, GmailProblem
 from .inbox import Inbox, Refused, load_saved
 from .models import Creator, Email, Label
 from .reply import Answer
-from .score import compare
 from .signals import SIGNALS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -174,11 +173,6 @@ def switch_gmail(request: FeedRequest):
             raise Refused(str(problem)) from None
         gmail_feed.start()
     return {"running": gmail_feed.running}
-
-
-@app.get("/api/scores")
-def scores():
-    return compare(ROOT / "data" / "test_final.jsonl", {id: row.result for id, row in saved.items()})
 
 
 @app.get("/")

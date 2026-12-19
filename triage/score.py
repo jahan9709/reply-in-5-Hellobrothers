@@ -10,7 +10,7 @@ from math import comb
 from pathlib import Path
 
 from .models import Email
-from .pipeline import Result, process
+from .pipeline import process
 
 LABELS = ("deal", "spam", "scam")
 
@@ -48,22 +48,6 @@ def report(rows: list[dict]) -> str:
         lost = counts["deal", "scam"] + counts["deal", "spam"]
         lines.append(f"Deals thrown away: {lost} of {deals} (true rate could be up to {worst_case(lost, deals):.0%})")
     return "\n".join(lines)
-
-
-def compare(answers: Path, results: dict[str, Result]) -> dict:
-    """The numbers for the screen, counted from the saved answers so they cannot drift from them."""
-    rows = [json.loads(line) for line in answers.read_text(encoding="utf-8").splitlines() if line.strip()]
-    table = {expected: dict.fromkeys(LABELS, 0) for expected in LABELS}
-    marked, mistakes = 0, []
-    for row in rows:
-        decision = results[row["id"]].decision
-        table[row["expected"]][decision.label] += 1
-        marked += decision.needs_review
-        if decision.label != row["expected"]:
-            mistakes.append({"subject": row["subject"], "expected": row["expected"], "got": decision.label,
-                             "marked": decision.needs_review})
-    return {"total": len(rows), "correct": len(rows) - len(mistakes), "marked": marked, "table": table,
-            "mistakes": mistakes}
 
 
 def main(path: Path) -> None:

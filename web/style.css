@@ -42,8 +42,6 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 #sidebar { background: var(--page); border-right: 1px solid var(--line); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 #sidebar h1 { font-size: 27px; line-height: 1; padding: 24px 20px 12px; letter-spacing: -.045em; font-weight: 600; }
 #sidebar h1 i { font-family: var(--serif); font-weight: 500; font-size: 1.45em; letter-spacing: 0; }
-#summary { display: grid; padding: 0 20px 6px; font-size: 14px; color: var(--muted); }
-#summary b { color: var(--ink); }
 #list { flex: 1; min-height: 0; overflow-y: auto; }
 /* Scams and spam stay in view at the bottom of a long list. */
 #list h2.scam, #list h2.spam { position: sticky; z-index: 1; top: 0; bottom: 0; height: 42px; padding-block: 8px; background: var(--page); border-top: 1px solid var(--line); }
@@ -140,17 +138,6 @@ dialog form, fieldset { display: grid; gap: 14px; }
 fieldset { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 fieldset:disabled { opacity: .45; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-#scores-text { margin-bottom: 20px; }
-#scores-text h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.04em; font-weight: 600; margin-bottom: 6px; }
-#scores-text h3 { margin: 20px 0 6px; font-size: 16px; }
-#scores-text ul { padding-left: 20px; display: grid; gap: 4px; }
-#scores-text table { width: 100%; margin-top: 18px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-#scores-text th, #scores-text td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; }
-#scores-text th:first-child { text-align: left; }
-#scores-text thead th { font-size: 14px; font-weight: 400; color: var(--muted); }
-#scores-text .right { background: var(--deal-soft); font-weight: 700; }
-#scores-text .wrong { background: var(--check-soft); font-weight: 700; }
 
 .panel-buttons { display: none; }
 
