@@ -31,7 +31,7 @@ VERIFY_LINES = {
     "pay": "We don't send payments or buy products as part of a partnership.",
     "share_bank_or_id": "We'll share payout details only after that check.",
     "change_bank_details": "We won't act on new payment details until we've confirmed them by phone, using the number we already have on file.",
-    "trust_sender": "We noticed this message came from a different address than the company's website.",
+    "trust_sender": "We noticed this message didn't come from a company address.",
 }
 
 _FIGURE = re.compile(r"\d[\d,.]*\d|\d")

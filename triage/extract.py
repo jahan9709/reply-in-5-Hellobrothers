@@ -54,6 +54,7 @@ Trusted platforms: {", ".join(sorted(TRUSTED_PLATFORMS))}. Do not report unknown
 SENDER
 - role: brand_staff when the sender speaks as the brand, show or organization itself; agency when they openly represent another company; otherwise other.
 - official_domain: the brand's own website or email domain, only if the email or signature shows one. Never guess from memory. Use null if it is not shown, or if the brand says it has no domain of its own.
+- admits_no_website: the sender openly says the business has no website or company address yet.
 
 FACTS
 - purpose: collaboration (offers or continues paid, gifted, commission, agency, podcast or event work), selling_to_creator (wants the creator to buy a service, course, subscription or discounted product), promotion (newsletter or general marketing), other.
@@ -79,6 +80,7 @@ class ReportedSignal(BaseModel):
 class Sender(BaseModel):
     role: Literal["brand_staff", "agency", "other"]
     official_domain: str | None
+    admits_no_website: bool
 
 
 class Terms(BaseModel):

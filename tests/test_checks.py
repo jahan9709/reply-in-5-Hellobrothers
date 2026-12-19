@@ -1,6 +1,6 @@
 import pytest
 
-from triage.checks import check_files, check_pay, check_sender, has_hidden_text, is_trusted, site
+from triage.checks import check_files, check_free_address, check_pay, check_sender, has_hidden_text, is_trusted, site
 from triage.evidence import is_quoted
 from triage.models import Creator, Email
 
@@ -33,6 +33,17 @@ def test_sender(sender, staff, expected):
 
 def test_unknown_official_domain_is_not_a_finding():
     assert check_sender(mail(), True, None) == []
+
+
+@pytest.mark.parametrize("sender, company, no_website, expected", [
+    ("jay@gmail.com", True, False, ["free_address"]),
+    ("jay@naver.com", True, False, ["free_address"]),
+    ("jay@gmail.com", True, True, []),   # a small shop that says so
+    ("jay@gmail.com", False, False, []),  # a fan, not a company
+    ("jay@glowlabs.example", True, False, []),
+])
+def test_company_on_a_personal_address(sender, company, no_website, expected):
+    assert codes(check_free_address(mail(from_email=sender), company, no_website)) == expected
 
 
 def test_files():

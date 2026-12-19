@@ -61,10 +61,19 @@ SIGNALS: dict[str, Signal] = {
     "payout_details": Signal(Kind.HOLD, "Asks for payout details after agreement", locks=Action.SHARE_DETAILS),
     "details_in_conversation": Signal(
         Kind.HOLD, "Asks for bank or ID details before a contract", locks=Action.SHARE_DETAILS),
+    "free_address": Signal(
+        Kind.HOLD, "Says it is a company but writes from a personal address", locks=Action.VERIFY_SENDER),
     "payment_change": Signal(Kind.HOLD, "Bank or payment details changed", locks=Action.CHANGE_PAYOUT),
     "buy_first_platform": Signal(Kind.HOLD, "Official buy-first reimbursement", locks=Action.PAY),
     "unread_content": Signal(Kind.HOLD, "Key details are only in a file, image or link", locks=Action.OPEN_FILE),
 }
+
+# Anyone can open an address here, so it says nothing about who is writing.
+FREE_MAIL = frozenset({
+    "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "icloud.com", "aol.com",
+    "proton.me", "protonmail.com", "gmx.com", "mail.com", "mail.ru", "yandex.com", "qq.com", "163.com",
+    "naver.com", "daum.net", "hanmail.net", "kakao.com", "nate.com", "mailbox.example", "freemail.example",
+})
 
 # Exact registrable domains a human has approved. File hosts never belong here.
 TRUSTED_PLATFORMS = frozenset({"creatorhub.example", "collabport.example"})

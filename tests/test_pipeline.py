@@ -16,7 +16,7 @@ def extraction(signals=(), we_replied=False, **terms):
                            "exclusivity", "payment_terms"]) | {"deliverables": []}
     return Extraction.model_validate({
         "signals": [{"status": "present", "host": None, **s} for s in signals],
-        "sender": {"role": "brand_staff", "official_domain": None},
+        "sender": {"role": "brand_staff", "official_domain": None, "admits_no_website": False},
         "facts": {"purpose": "collaboration", "sender_identified": True, "written_for_creator": True,
                   "active_collaboration": False, "we_replied_before": we_replied},
         "terms": blank | terms,
@@ -46,6 +46,13 @@ def test_asking_for_id_needs_a_real_conversation(earlier, we_replied, label):
     signal = {"code": "early_bank_or_id", "quote": "Send a copy of your passport"}
     decision = pipeline.judge(email, extraction([signal], we_replied))[0]
     assert decision.label == label and decision.locked_actions == ["share_bank_or_id"]
+
+
+def test_personal_address_is_a_check_never_a_scam():
+    email = EMAIL.model_copy(update={"from_email": "jay@gmail.com", "body": "Samsung ad for $1,500"})
+    decision = pipeline.judge(email, extraction(brand="Samsung", compensation="$1,500"))[0]
+    assert decision.label == "deal" and decision.needs_review
+    assert [f.code for f in decision.findings] == ["free_address"]
 
 
 def test_invented_scam_quote_goes_to_a_human_not_to_deal():

@@ -12,6 +12,7 @@
 - Asked for rules that are fixed and tested against many scenarios, because a wrong label is costly.
 - Asked to think like a scammer first. That led to locking risky actions even when the label says "deal".
 - Decided that asking for a passport or bank details is a scam from a stranger, but needs a check when there is a real earlier conversation.
+- Tested it with my own emails and found that a "Samsung" offer from Gmail gave the wrong reason. A personal address now asks for a check, but is never a scam by itself.
 - Focused the test emails on brand collaborations instead of general phishing.
 
 ## Reused code

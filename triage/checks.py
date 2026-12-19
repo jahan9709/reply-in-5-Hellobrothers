@@ -8,7 +8,7 @@ import tldextract
 
 from .evidence import ZERO_WIDTH
 from .models import Creator, Email, Finding
-from .signals import TRUSTED_PLATFORMS
+from .signals import FREE_MAIL, TRUSTED_PLATFORMS
 
 _split = tldextract.TLDExtract(suffix_list_urls=())  # bundled list, no network call
 
@@ -61,6 +61,13 @@ def check_sender(email: Email, claims_staff: bool, official_domain: str | None) 
         return [Finding(code="typo_domain", quote=email.from_email, source="code")]
     if claims_staff:
         return [Finding(code="sender_mismatch", quote=email.from_email, source="code")]
+    return []
+
+
+def check_free_address(email: Email, for_company: bool, admits_no_website: bool) -> list[Finding]:
+    """A company on a personal address needs a check, unless it openly says it has no website yet."""
+    if for_company and not admits_no_website and site(email.from_email) in FREE_MAIL:
+        return [Finding(code="free_address", quote=email.from_email, source="code")]
     return []
 
 

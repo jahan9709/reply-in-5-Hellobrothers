@@ -60,7 +60,9 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
     official = found.sender.official_domain
     if official and not is_quoted(checks.site(official), source):
         official = None
-    proven += checks.check_sender(email, found.sender.role == "brand_staff", official)
+    mismatch = checks.check_sender(email, found.sender.role == "brand_staff", official)
+    for_company = found.sender.role != "other" or (found.facts.purpose == "collaboration" and bool(terms.brand))
+    proven += mismatch or checks.check_free_address(email, for_company, found.sender.admits_no_website)
     proven += checks.check_files(email)
     proven += checks.check_pay(email.creator, found.terms.usd_per_deliverable, terms.compensation)
 
