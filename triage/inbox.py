@@ -4,7 +4,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import RLock
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -13,7 +12,7 @@ from .evidence import normalize
 from .files import inspect
 from .models import Email, Label
 from .pipeline import Result, process, recheck_files
-from .reply import Draft, Reply, basic_reply, decline_reply, draft_reply, find_problems
+from .reply import Answer, Draft, Reply, draft_reply, find_problems, fixed_reply
 
 
 class Refused(ValueError):
@@ -48,7 +47,8 @@ class Item(BaseModel):
     before_files: Result | None = None  # the reading from before a file was added
     corrected_label: Label | None = None
     verifications: list[Verification] = Field(default_factory=list)
-    answer: Literal["yes", "no"] | None = None  # the manager decides first, then a reply is written
+    answer: Answer | None = None  # the manager decides first, then a reply is written
+    request: str = ""  # the pay or date the manager wants to ask for
     reply: Reply | None = None
     approved_at: float | None = None
     approved_text: str | None = None
@@ -129,7 +129,7 @@ class Inbox:
                 raise Refused("That contact is in the email itself. Find one on the company's official website")
             item.verifications.append(Verification(action=action, person=person, contact=contact, at=time.time()))
             self._save()
-        if item.answer == "yes" and not item.open_locks():
+        if item.answer and not item.open_locks():
             self._write_reply(item)
         return item.view()
 
@@ -143,15 +143,18 @@ class Inbox:
             self._save()
         return item.view()
 
-    def answer(self, id: str, answer: Literal["yes", "no"] | None) -> dict:
-        """Yes or no to the deal. Only then is a reply written. None takes the answer back."""
+    def answer(self, id: str, answer: Answer | None, request: str = "") -> dict:
+        """What the manager decided. Only then is a reply written. None takes the answer back."""
+        request = request.strip()
+        if answer in ("negotiate", "date") and not request:
+            raise Refused("Write what you want to ask for")
         with self._lock:
             item = self._read_item(id)
             if item.approved_at:
                 raise Refused("The reply is already approved")
             if item.label != "deal":
                 raise Refused("Only a deal gets a reply")
-            item.answer, item.reply = answer, None
+            item.answer, item.request, item.reply = answer, request if answer in ("negotiate", "date") else "", None
             self._save()
         if answer:
             self._write_reply(item)
@@ -165,7 +168,7 @@ class Inbox:
                 raise Refused("Only a deal with a draft can be approved")
             if not text.strip():
                 raise Refused("The reply is empty")
-            problems = find_problems(Draft(subject=item.reply.subject, body=text), item.email)
+            problems = find_problems(Draft(subject=item.reply.subject, body=text), item.email, item.request)
             if problems and not checked:
                 raise Refused("; ".join(problems))
             item.approved_at, item.approved_text = time.time(), text
@@ -179,6 +182,7 @@ class Inbox:
             for item in self._items.values():
                 item.received_at = time.time()
                 item.corrected_label = item.approved_at = item.approved_text = item.answer = item.reply = None
+                item.request = ""
                 item.verifications = []
             with_files = [i for i in self._items.values() if i.email.files]
             for item in with_files:
@@ -214,16 +218,15 @@ class Inbox:
     def _write_reply(self, item: Item) -> None:
         """Write the reply that fits the answer and the locks that are still closed."""
         result, locks = item.result, item.open_locks()
-        if item.answer == "no":
-            reply = decline_reply(item.email, result.terms)
-        elif result.reply and not item.verifications and not item.corrected_label:
+        if item.answer == "info" and result.reply and not item.verifications and not item.corrected_label:
             reply = result.reply  # already written by the AI in an earlier run
         else:
             decision = result.decision.model_copy(update={"label": item.label, "locked_actions": locks})
             try:
-                reply = draft_reply(item.email, decision, result.terms, [v.action for v in item.verifications])
+                reply = draft_reply(item.email, decision, result.terms, [v.action for v in item.verifications],
+                                    item.answer, item.request)
             except AIUnavailable:
-                reply = basic_reply(item.email, result.terms)
+                reply = fixed_reply(item.email, result.terms, item.answer, item.request)
         with self._lock:
             if item.answer:  # it may have been taken back while the AI was writing
                 item.reply = reply

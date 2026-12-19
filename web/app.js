@@ -26,7 +26,7 @@ const TERMS = {
   usage_rights: "Usage rights", exclusivity: "Exclusivity", payment_terms: "Paid when",
 };
 
-const state = { items: [], signals: {}, selected: null, offset: 0, edits: {}, shown: "" };
+const state = { items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, shown: "" };
 const $ = (id) => document.getElementById(id);
 const small = matchMedia("(max-width: 1149px)");  // docked next to an email app: list first, details on click
 
@@ -312,23 +312,57 @@ function renderTerms(terms) {
   return el("section", { class: "offer" }, el("h3", {}, "The offer"), el("dl", {}, rows));
 }
 
+const ANSWERS = {
+  go_ahead: "Go ahead", info: "More info", negotiate: "Negotiate pay", date: "Change the date",
+  decline: "Just no", later: "Maybe later",
+};
+const REQUESTS = {
+  negotiate: ["What pay do you want to ask for?", "$3,000"],
+  date: ["What date would work?", "the first week of March"],
+};
+
+// Yes or no first, then what kind. Nothing is written before that.
+function renderQuestion(item, send, error) {
+  const id = item.email.id;
+  const step = state.steps[id];
+  const go = (next) => () => { if (next) state.steps[id] = next; else delete state.steps[id]; render(); };
+  const back = (to) => el("button", { onclick: go(to) }, "Back");
+  const choice = (key) => el("button", { onclick: REQUESTS[key] ? go(key) : (event) => send(event.target, key) }, ANSWERS[key]);
+
+  if (REQUESTS[step]) {
+    const [question, example] = REQUESTS[step];
+    const request = el("input", { name: "request", required: true, maxLength: 100, placeholder: example, autocomplete: "off",
+      value: state.edits[id] ?? "", oninput: (event) => { state.edits[id] = event.target.value; } });
+    return el("section", {}, el("h3", {}, ANSWERS[step]),
+      el("form", { class: "request", onsubmit: (event) => { event.preventDefault(); send(event.submitter, step, request.value); } },
+        el("label", {}, question, request), error,
+        el("div", { class: "buttons" }, el("button", { class: "main-button" }, "Write the reply"), back("yes"))));
+  }
+  if (step === "yes") return el("section", {}, el("h3", {}, "Yes. What do you want to say?"),
+    el("div", { class: "answers" }, ["go_ahead", "info", "negotiate", "date"].map(choice)), error, back());
+  if (step === "no") return el("section", {}, el("h3", {}, "No. What do you want to say?"),
+    el("div", { class: "answers" }, ["decline", "later"].map(choice)), error, back());
+
+  const locked = item.open_locks.length > 0;  // until it is checked, the only safe yes is the verification note
+  return el("section", {}, el("h3", {}, "Do you want this deal?"),
+    el("div", { class: "answers" },
+      el("button", { class: "main-button", onclick: locked ? (event) => send(event.target, "info") : go("yes") }, "Yes"),
+      el("button", { onclick: go("no") }, "No")),
+    error, locked && el("p", { class: "quiet" }, "Yes writes a safe reply first, because something needs a check."));
+}
+
 function renderReply(item) {
   const id = item.email.id;
   if (item.approved_at) return el("section", {}, el("h3", {}, "Approved reply"), el("p", { class: "lock done", style: "white-space: pre-wrap" }, item.approved_text));
   const error = el("p", { class: "error", role: "alert" });
-  const answer = (value) => (event) =>
-    act(event.target, error, () => api(`emails/${id}/answer`, { answer: value }), () => delete state.edits[id]);
+  const send = (button, value, request = "") => {
+    act(button, error, () => api(`emails/${id}/answer`, { answer: value, request }), () => { delete state.edits[id]; delete state.steps[id]; });
+  };
+  const changeAnswer = el("button", { onclick: (event) => send(event.target, null) }, "Change answer");
   const reply = item.reply;
   if (!reply && item.answer) return el("section", {}, el("h3", {}, "Your reply"), el("p", { role: "status" }, "Writing the reply..."),
-    error, el("div", { class: "buttons", style: "margin-top: 10px" }, el("button", { onclick: answer(null) }, "Change answer")));
-  if (!reply) return el("section", {},
-    el("h3", {}, "Do you want this deal?"),
-    el("div", { class: "answers" },
-      el("button", { class: "main-button", onclick: answer("yes") }, "Yes"),
-      el("button", { onclick: answer("no") }, "No")),
-    error, el("p", { class: "quiet" }, item.open_locks.length
-      ? "Yes writes a safe reply while you check. No writes a polite no."
-      : "Yes writes a reply that moves it forward. No writes a polite no."));
+    error, el("div", { class: "buttons", style: "margin-top: 10px" }, changeAnswer));
+  if (!reply) return renderQuestion(item, send, error);
 
   const draft = el("textarea", { id: "draft", value: state.edits[id] ?? reply.body, oninput: (e) => {
     state.edits[id] = e.target.value;
@@ -345,8 +379,8 @@ function renderReply(item) {
     }, null,
     () => { confirmed = true; button.textContent = "It's correct, approve"; }) }, "Approve and copy");
   return el("section", {},
-    el("h3", {}, el("label", { htmlFor: "draft" }, { verify: "Safe reply while you check", basic: "Basic reply, written without AI", decline: "Polite no" }[reply.kind] ?? "Your reply")),
-    draft, error, el("div", { class: "buttons" }, button, el("button", { onclick: answer(null) }, "Change answer"), el("span", { class: "quiet" }, "Nothing is sent for you.")));
+    el("h3", {}, el("label", { htmlFor: "draft" }, (reply.kind === "verify" ? "Safe reply while you check" : ANSWERS[item.answer] + (reply.kind === "basic" ? ", written without AI" : "")))),
+    draft, error, el("div", { class: "buttons" }, button, changeAnswer, el("span", { class: "quiet" }, "Nothing is sent for you.")));
 }
 
 function renderCorrection(item) {
@@ -503,7 +537,7 @@ $("scores").addEventListener("click", async (event) => {
 $("scores-dialog").querySelector("[data-close]").addEventListener("click", () => $("scores-dialog").close());
 $("restart").addEventListener("click", async (event) => {
   event.target.disabled = true;
-  try { await api("restart", {}); state.edits = {}; await refresh(true); } finally { event.target.disabled = false; }
+  try { await api("restart", {}); state.edits = {}; state.steps = {}; await refresh(true); } finally { event.target.disabled = false; }
 });
 
 small.addEventListener("change", () => refresh(true));

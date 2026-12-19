@@ -8,7 +8,7 @@ from triage.ai import AIUnavailable
 from triage.inbox import Inbox, Saved, load_saved
 from triage.models import Decision, DealTerms, Email
 from triage.pipeline import Result
-from triage.reply import Reply, basic_reply, find_problems
+from triage.reply import Reply, find_problems, fixed_reply
 
 ROOT = Path(__file__).resolve().parent.parent
 EMAIL = Email(id="a", from_name="Hanna Weiss", from_email="hanna@nordlane.example", subject="Campaign",
@@ -66,7 +66,7 @@ def test_a_clean_file_is_never_called_safe(box):
 
 
 def test_basic_reply_adds_no_facts(box):
-    reply = basic_reply(EMAIL, SAVED.terms)
+    reply = fixed_reply(EMAIL, SAVED.terms)
     assert reply.kind == "basic" and "the budget" in reply.body and "your timeline" not in reply.body
     assert find_problems(reply, EMAIL) == []
 

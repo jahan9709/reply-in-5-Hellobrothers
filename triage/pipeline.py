@@ -11,7 +11,7 @@ from .ai import AIUnavailable
 from .evidence import is_quoted
 from .extract import Extraction, ReportedSignal, extract
 from .models import DealTerms, Decision, Email, Finding
-from .reply import Reply, basic_reply, draft_reply
+from .reply import Reply, draft_reply, fixed_reply
 from .rules import decide
 from .signals import SIGNALS, Kind
 
@@ -101,7 +101,7 @@ def process(email: Email, with_reply: bool = True) -> Result:
             result.reply = draft_reply(email, result.decision, result.terms)
         except AIUnavailable as error:
             result.error = f"No draft: {error}"
-            result.reply = basic_reply(email, result.terms) if result.decision.label == "deal" else None
+            result.reply = fixed_reply(email, result.terms) if result.decision.label == "deal" else None
     result.seconds = round(time.perf_counter() - start, 1)
     return result
 

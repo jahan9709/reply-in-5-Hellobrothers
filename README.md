@@ -11,7 +11,7 @@ Built for OVO Hack 48, track "Reply in 5 minutes".
 2. **Code** checks that the quotes are real, and inspects domains, attachments and pay.
 3. **Code** applies fixed rules: `deal`, `spam` or `scam`. Same evidence, same answer.
 4. **Code** locks risky actions (sign in, open a file, pay, share bank details), even on a deal.
-5. **The manager** says yes or no to a deal. Nothing is written before that. Yes: **Claude** drafts a reply. No: a polite, fixed decline. Drafts with numbers or links that are not in the email are flagged.
+5. **The manager** says yes or no to a deal. Nothing is written before that. Yes leads to go ahead, more info, negotiate pay or change the date, and **the AI** drafts that reply. The manager types the pay or date, and the AI may not change it. No leads to a polite no or "maybe later", both fixed text. Drafts with numbers or links that are not in the email are flagged.
 6. **A person** approves. The app cannot send email, open links or run files.
 
 If a scam signal cannot be proven, the email goes to a person. It never becomes a deal.

@@ -120,7 +120,8 @@ mark.active { outline: 3px solid var(--ink); }
 .lock form { display: grid; gap: 10px; margin-top: 12px; }
 .lock.done { background: var(--deal-soft); }
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-.answers button { padding: 14px; font-size: 18px; }
+.answers button { padding: 14px 8px; font-size: 17px; }
+.request { display: grid; gap: 12px; }
 #draft { min-height: 260px; resize: vertical; margin-bottom: 10px; }
 .correct { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
 .correct button { padding: 5px 12px; font-size: 15px; }

@@ -4,7 +4,8 @@ from triage import pipeline
 from triage.ai import AIUnavailable
 from triage.extract import Extraction
 from triage.models import DealTerms, Decision, Email
-from triage.reply import VERIFY_LINES, Draft, _signed, draft_reply, find_problems
+from triage import reply as reply_module
+from triage.reply import GOALS, VERIFY_LINES, Draft, _signed, fixed_reply, draft_reply, find_problems
 from triage.signals import Action
 
 EMAIL = Email(id="t", from_name="Priya Shah", from_email="priya@copperpan.example", subject="Video",
@@ -109,3 +110,24 @@ def test_an_unclear_seller_is_still_spam():
                                   "Hi. Let's talk.", "Hi. Let's talk.\n\nBest,\n[Manager name]"])
 def test_the_ai_cannot_invent_who_signs(body):
     assert _signed(body) == "Hi. Let's talk.\n\nBest,\n[Manager name]"
+
+
+DEAL = Decision(label="deal", rule="5", needs_review=False)
+
+
+def test_the_ai_cannot_change_the_amount_the_manager_asks_for(monkeypatch):
+    monkeypatch.setattr(reply_module, "ask", lambda *_, **__: Draft(subject="s", body="Could you do $2,800?"))
+    reply = draft_reply(EMAIL, DEAL, DealTerms(), None, "negotiate", "$3,000")
+    assert reply.kind == "basic" and "$3,000" in reply.body and "2,800" not in reply.body
+
+
+@pytest.mark.parametrize("answer", [*GOALS, "decline", "later"])
+def test_fixed_replies_add_nothing_and_accept_nothing(answer):
+    request = {"negotiate": "$3,000", "date": "the week of 3 March"}.get(answer, "")
+    reply = fixed_reply(EMAIL, DealTerms(brand="Copperpan"), answer, request)
+    assert find_problems(reply, EMAIL, request) == [] and reply.body.endswith("[Manager name]")
+
+
+def test_locked_deal_gets_the_safe_note_for_every_yes():
+    locked = DEAL.model_copy(update={"locked_actions": ["pay"]})
+    assert all(draft_reply(EMAIL, locked, DealTerms(), None, a, "$3,000").kind == "verify" for a in GOALS)
