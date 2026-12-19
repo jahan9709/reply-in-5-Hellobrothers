@@ -1,11 +1,14 @@
-"""Turn an Adaption export into test emails: python -m triage.adaption export.json data/name.jsonl
+"""Turn an Adaption export into test emails:
+
+    python -m triage.adaption export.json data/name.jsonl --prefix a --sample 15
 
 Adaption's answers are kept as `adaption_label`. They are a suggestion, not the truth:
 `expected` starts as the same value and a person corrects it.
 """
+import argparse
 import json
+import random
 import re
-import sys
 from pathlib import Path
 
 from .models import Creator, Email
@@ -13,6 +16,7 @@ from .models import Creator, Email
 HEADER = re.compile(
     r"Creator:\s*(?P<creator>.+?)\s*\nFrom:\s*(?P<sender>.+?)\s*\nSubject:\s*(?P<subject>.*?)\s*\n"
     r"Attachments:\s*(?P<files>.*?)\s*\nEarlier messages:\s*(?P<earlier>.*?)\s*\nBody:\s*(?P<body>.+)", re.S)
+LEAKED_ANSWER = re.compile(r"\n\s*Completion:\s*\{.*?\}\s*$", re.S)  # some emails end with their own label
 SIZES = {"": 1, "k": 1_000, "m": 1_000_000}
 
 
@@ -41,7 +45,7 @@ def read_email(id: str, prompt: str) -> Email:
         subject=match["subject"],
         attachments=[f.strip() for f in _blank(match["files"]).split(",") if f.strip()],
         earlier=_blank(match["earlier"]),
-        body=match["body"].strip(),
+        body=LEAKED_ANSWER.sub("", match["body"]).strip(),
     )
 
 
@@ -49,16 +53,28 @@ def read_answer(completion: str) -> dict:
     return json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", completion.strip()))
 
 
-def convert(export: Path, out: Path, prefix: str) -> None:
-    lines = []
+def convert(export: Path, out: Path, prefix: str, sample: int | None) -> None:
+    rows, unreadable = [], 0
     for number, row in enumerate(json.loads(export.read_text(encoding="utf-8")), 1):
-        email = read_email(f"{prefix}{number:03}", row["enhanced_prompt"])
-        label = read_answer(row["enhanced_completion"])["label"]
-        lines.append(json.dumps(email.model_dump() | {"adaption_label": label, "expected": label}, ensure_ascii=False))
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(lines)} emails -> {out}")
+        try:
+            email = read_email(f"{prefix}{number:03}", row["enhanced_prompt"])
+            label = read_answer(row["enhanced_completion"])["label"]
+        except (ValueError, KeyError):  # includes broken JSON
+            unreadable += 1
+            continue
+        rows.append(email.model_dump() | {"adaption_label": label, "expected": label})
+    total = len(rows)
+    if sample and sample < total:
+        rows = sorted(random.Random(48).sample(rows, sample), key=lambda r: r["id"])  # fixed seed, not hand-picked
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(f"{len(rows)} of {total} emails -> {out} ({unreadable} unreadable)")
 
 
 if __name__ == "__main__":
-    target = Path(sys.argv[2])
-    convert(Path(sys.argv[1]), target, sys.argv[3] if len(sys.argv) > 3 else "a")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("export", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--prefix", default="a")
+    parser.add_argument("--sample", type=int)
+    args = parser.parse_args()
+    convert(args.export, args.out, args.prefix, args.sample)
