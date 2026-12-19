@@ -17,6 +17,7 @@ Write a warm, direct reply in 3 to 7 short sentences that moves the deal one ste
 - Ask for at most 3 of the missing terms, the most important first: compensation, deliverables, deadline, usage_rights, exclusivity, payment_terms.
 - If only free product is offered, ask whether there is a budget.
 - Suggest one clear next step.
+- already_verified_by_manager lists checks that are finished. Do not say they still have to happen.
 
 Never accept a price, date, right or exclusivity. Never state the creator's rates, address, phone number, bank details or audience numbers.
 Do not add any number, date, link or contact that is not in the email. Do not promise that the creator will take part.
@@ -72,7 +73,7 @@ def _verify_note(email: Email, decision: Decision, terms: DealTerms) -> str:
     )
 
 
-def draft_reply(email: Email, decision: Decision, terms: DealTerms) -> Reply | None:
+def draft_reply(email: Email, decision: Decision, terms: DealTerms, verified: list[str] | None = None) -> Reply | None:
     """Scams and spam get no reply. Deals with a locked action get a fixed verification note."""
     if decision.label != "deal":
         return None
@@ -80,6 +81,7 @@ def draft_reply(email: Email, decision: Decision, terms: DealTerms) -> Reply | N
     if decision.locked_actions:
         return Reply(kind="verify", subject=subject, body=_verify_note(email, decision, terms))
 
-    content = {"email": email.model_dump(exclude={"id"}), "missing_terms": terms.missing()}
+    content = {"email": email.model_dump(exclude={"id"}), "missing_terms": terms.missing(),
+               "already_verified_by_manager": verified or []}
     draft = ask(SYSTEM, json.dumps(content, ensure_ascii=False, indent=1), Draft, effort="low")
     return Reply(kind="draft", subject=subject, body=draft.body, problems=find_problems(draft, email))

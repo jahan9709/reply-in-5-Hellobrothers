@@ -1,0 +1,170 @@
+"""The manager's inbox: what arrived, what was decided, and what a person has approved."""
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from threading import RLock
+
+from pydantic import BaseModel, Field
+
+from .claude import ClaudeUnavailable
+from .evidence import normalize
+from .models import Email, Label
+from .pipeline import Result, process
+from .reply import Draft, draft_reply, find_problems
+
+
+class Refused(ValueError):
+    """The action is not allowed. The message is shown to the manager."""
+
+
+class Verification(BaseModel):
+    """Who a manager contacted before unlocking one action."""
+
+    action: str
+    person: str
+    contact: str
+    at: float
+
+
+class Item(BaseModel):
+    email: Email
+    received_at: float
+    result: Result | None = None
+    corrected_label: Label | None = None
+    verifications: list[Verification] = Field(default_factory=list)
+    approved_at: float | None = None
+    approved_text: str | None = None
+
+    @property
+    def label(self) -> Label | None:
+        if self.corrected_label:
+            return self.corrected_label
+        return self.result.decision.label if self.result and self.result.decision else None
+
+    def open_locks(self) -> list[str]:
+        if not (self.result and self.result.decision):
+            return []
+        done = {v.action for v in self.verifications}
+        return [a for a in self.result.decision.locked_actions if a not in done]
+
+    def view(self) -> dict:
+        return self.model_dump() | {"label": self.label, "open_locks": self.open_locks()}
+
+
+class Inbox:
+    def __init__(self, store: Path, seed: Path | None = None):
+        self._store = store
+        self._lock = RLock()
+        self._pool = ThreadPoolExecutor(max_workers=4)
+        self._items: dict[str, Item] = {}
+        if store.exists():
+            saved = json.loads(store.read_text(encoding="utf-8"))
+            self._items = {row["email"]["id"]: Item.model_validate(row) for row in saved}
+        elif seed and seed.exists():
+            for line in seed.read_text(encoding="utf-8").splitlines():
+                email = Email.model_validate_json(line)
+                self._items[email.id] = Item(email=email, received_at=time.time())
+        for item in self._items.values():
+            if item.result is None:
+                self._pool.submit(self._process, item.email.id)
+
+    def view(self) -> list[dict]:
+        with self._lock:
+            return [item.view() for item in self._items.values()]
+
+    def add(self, email: Email) -> dict:
+        with self._lock:
+            if email.id in self._items:
+                raise Refused("This email is already in the inbox")
+            item = self._items[email.id] = Item(email=email, received_at=time.time())
+            self._save()
+        self._pool.submit(self._process, email.id)
+        return item.view()
+
+    def verify(self, id: str, action: str, person: str, contact: str) -> dict:
+        """Unlock one action. The contact must not come from the email being checked."""
+        person, contact = person.strip(), contact.strip()
+        if len(person) < 2 or len(contact) < 5:
+            raise Refused("Enter who you spoke to and the contact you used")
+        with self._lock:
+            item = self._read_item(id)
+            if action not in item.open_locks():
+                raise Refused("This action is not locked")
+            if normalize(contact) in normalize(item.email.full_text()):
+                raise Refused("That contact is in the email itself. Find one on the company's official website")
+            item.verifications.append(Verification(action=action, person=person, contact=contact, at=time.time()))
+            self._save()
+        if not item.open_locks():
+            self._redraft(item)
+        return item.view()
+
+    def correct(self, id: str, label: Label) -> dict:
+        with self._lock:
+            item = self._read_item(id)
+            if item.approved_at:
+                raise Refused("The reply is already approved")
+            item.corrected_label = None if label == item.result.decision.label else label
+            self._save()
+        self._redraft(item)
+        return item.view()
+
+    def approve(self, id: str, text: str, checked: bool) -> dict:
+        """Record the approval. Edits are checked again, because people also make slips."""
+        with self._lock:
+            item = self._read_item(id)
+            if item.label != "deal" or not item.result.reply:
+                raise Refused("Only a deal with a draft can be approved")
+            if not text.strip():
+                raise Refused("The reply is empty")
+            problems = find_problems(Draft(subject=item.result.reply.subject, body=text), item.email)
+            if problems and not checked:
+                raise Refused("; ".join(problems))
+            item.approved_at, item.approved_text = time.time(), text
+            self._save()
+            return item.view()
+
+    def restart(self) -> list[dict]:
+        """Start the demo over: same analysis, no approvals, the clock at zero."""
+        with self._lock:
+            changed = [i for i in self._items.values() if i.verifications or i.corrected_label]
+            for item in self._items.values():
+                item.received_at = time.time()
+                item.corrected_label = item.approved_at = item.approved_text = None
+                item.verifications = []
+            self._save()
+        for item in changed:
+            self._redraft(item)
+        return self.view()
+
+    def _read_item(self, id: str) -> Item:
+        item = self._items[id]
+        if not (item.result and item.result.decision):
+            raise Refused("This email has not been read yet")
+        return item
+
+    def _process(self, id: str) -> None:
+        result = process(self._items[id].email)
+        with self._lock:
+            self._items[id].result = result
+            self._save()
+
+    def _redraft(self, item: Item) -> None:
+        """Write the reply that fits the current label and the locks that are still closed."""
+        decision = item.result.decision.model_copy(
+            update={"label": item.label, "locked_actions": item.open_locks()})
+        try:
+            verified = [v.action for v in item.verifications]
+            reply, error = draft_reply(item.email, decision, item.result.terms, verified), None
+        except ClaudeUnavailable as failure:
+            reply, error = item.result.reply, f"No new draft: {failure}"
+        with self._lock:
+            item.result.reply, item.result.error = reply, error
+            self._save()
+
+    def _save(self) -> None:
+        self._store.parent.mkdir(parents=True, exist_ok=True)
+        rows = [item.model_dump() for item in self._items.values()]
+        temporary = self._store.with_suffix(".tmp")
+        temporary.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+        temporary.replace(self._store)

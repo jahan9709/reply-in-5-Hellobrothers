@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reply in 5</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+  <nav id="sidebar" aria-label="Inbox">
+    <h1>Reply in 5</h1>
+    <div id="list"></div>
+    <div class="sidebar-actions">
+      <button id="add" class="main-button">Add an email</button>
+      <button id="restart">Restart the clock</button>
+    </div>
+  </nav>
+  <main id="email" aria-label="Email"></main>
+  <aside id="assistant" aria-label="Assistant"></aside>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form>
+      <h2 id="add-title">Add an email</h2>
+      <p class="quiet">Use made-up or public text only. It is sent to the Claude API.</p>
+      <div class="two">
+        <label>Creator <input name="creator" required value="Mia Torres"></label>
+        <label>Followers <input name="followers" type="number" min="0" value="84000"></label>
+        <label>Platform <input name="platform" value="YouTube"></label>
+        <label>Niche <input name="niche" value="home cooking"></label>
+        <label>Sender name <input name="from_name"></label>
+        <label>Sender email <input name="from_email" type="email" required></label>
+      </div>
+      <label>Subject <input name="subject"></label>
+      <label>Email text <textarea name="body" rows="8" required></textarea></label>
+      <p class="error" role="alert"></p>
+      <div class="buttons">
+        <button class="main-button">Read this email</button>
+        <button type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/web/app.js" type="module"></script>
+</body>
+</html>

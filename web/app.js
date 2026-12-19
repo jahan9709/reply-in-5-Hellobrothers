@@ -1,0 +1,334 @@
+// Email text is untrusted: it only ever enters the page as text, never as HTML.
+
+const TARGET_SECONDS = 5 * 60;
+const GROUPS = [
+  ["ready", "Ready to reply"],
+  ["check", "Check first"],
+  ["reading", "Reading"],
+  ["scam", "Scam"],
+  ["spam", "Spam"],
+  ["done", "Approved"],
+];
+const VERDICT = {
+  ready: "Deal", check: "Check first", reading: "Reading", scam: "Scam", spam: "Spam", done: "Approved",
+};
+const LOCKS = {
+  sign_in: ["Don't sign in", "Sign-in is locked"],
+  open_file: ["Don't open files", "Files are locked"],
+  pay: ["Don't pay", "Payment is locked"],
+  share_bank_or_id: ["Don't share bank or ID details", "Details are locked"],
+  change_bank_details: ["Don't use the new bank details", "Bank change is locked"],
+  trust_sender: ["Don't trust this address yet", "Sender is not verified"],
+};
+const TERMS = {
+  brand: "Brand", compensation: "Pay", deliverables: "Work", deadline: "Deadline",
+  usage_rights: "Usage rights", exclusivity: "Exclusivity", payment_terms: "Paid when",
+};
+
+const state = { items: [], signals: {}, selected: null, offset: 0, edits: {}, shown: "" };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key in node) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  return node;
+}
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  };
+  const response = await fetch(`/api/${path}`, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Check the fields and try again.");
+  return data;
+}
+
+// What a manager should do with an email, from its label and open questions.
+function groupOf(item) {
+  if (item.approved_at) return "done";
+  if (!item.result) return "reading";
+  if (!item.result.decision) return "check";
+  if (item.label === "scam") return "scam";
+  if (item.open_locks.length) return "check";
+  const answered = item.verifications.length || item.corrected_label;
+  if (item.result.decision.needs_review && !answered) return "check";
+  return item.label === "deal" ? "ready" : "spam";
+}
+
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+const waited = (item) => Math.max(0, (item.approved_at ?? Date.now() / 1000 + state.offset) - item.received_at);
+
+// A scam is listed under its sender, so a real brand is never shown as the scammer.
+function nameOf(item, group) {
+  const sender = item.email.from_name || item.email.from_email;
+  return group === "scam" ? sender : item.result?.terms.brand || sender;
+}
+
+function oneLine(item, group) {
+  const result = item.result;
+  if (!result) return "Claude is reading it";
+  if (!result.decision) return "Could not be read";
+  if (group === "ready" || group === "done") return result.terms.compensation ?? "Asks for rates";
+  if (group === "check") return item.open_locks.length ? LOCKS[item.open_locks[0]][1] : result.decision.review_reasons[0];
+  const first = result.decision.findings[0];
+  return first ? state.signals[first.code].title : item.email.subject;
+}
+
+function renderList() {
+  const groups = Object.groupBy(state.items, groupOf);
+  const nodes = GROUPS.filter(([key]) => groups[key]).map(([key, title]) => [
+    el("h2", { class: key }, `${title} (${groups[key].length})`),
+    groups[key].map((item) => el("button", {
+      class: `mail ${key}`, "aria-current": String(item.email.id === state.selected), onclick: () => select(item.email.id),
+    },
+      el("strong", {}, nameOf(item, key)),
+      ["ready", "check", "done", "reading"].includes(key)
+        ? el("span", { class: "clock", "data-id": item.email.id, title: "Time since it arrived" }) : el("span"),
+      el("span", {}, oneLine(item, key)),
+    )),
+  ]);
+  $("list").replaceChildren(...nodes.flat(2));
+  tick();
+}
+
+function tick() {
+  for (const node of document.querySelectorAll(".clock[data-id]")) {
+    const item = state.items.find((i) => i.email.id === node.dataset.id);
+    if (!item) continue;
+    const seconds = waited(item);
+    node.textContent = clock(seconds);
+    node.classList.toggle("late", !item.approved_at && seconds > TARGET_SECONDS);
+  }
+}
+
+// Split text into plain parts and marked quotes. Spacing and quote style may differ from the email.
+function marked(text, findings) {
+  const spots = [];
+  for (const finding of findings) {
+    const words = finding.quote.trim().split(/\s+/).map((w) =>
+      w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['\u2018\u2019]/g, "['\u2018\u2019]").replace(/["\u201c\u201d]/g, '["\u201c\u201d]'));
+    const match = words[0] && new RegExp(words.join("\\s+"), "i").exec(text);
+    if (match) spots.push({ start: match.index, end: match.index + match[0].length, finding });
+  }
+  const strength = { strong: 0, medium: 1, hold: 2 };
+  spots.sort((a, b) => strength[kind(a.finding)] - strength[kind(b.finding)]);
+  const kept = [];
+  for (const spot of spots) if (kept.every((k) => spot.end <= k.start || spot.start >= k.end)) kept.push(spot);
+  kept.sort((a, b) => a.start - b.start);
+
+  const parts = [];
+  let at = 0;
+  for (const { start, end, finding } of kept) {
+    parts.push(text.slice(at, start), el("mark", { class: kind(finding), "data-code": finding.code }, text.slice(start, end)));
+    at = end;
+  }
+  return [...parts, text.slice(at)];
+}
+const kind = (finding) => state.signals[finding.code].kind;
+
+function renderEmail(item) {
+  const { email, result } = item;
+  const findings = result?.decision?.findings ?? [];
+  const sender = email.from_name ? `${email.from_name}, ${email.from_email}` : email.from_email;
+  $("email").replaceChildren(
+    el("h2", {}, email.subject || "No subject"),
+    el("p", { class: "sender" }, ...marked(sender, findings)),
+    el("p", { class: "quiet" }, `To ${email.creator.name}`,
+      email.creator.followers ? `, ${email.creator.followers.toLocaleString("en-US")} followers` : ""),
+    ...email.attachments.map((name) => el("span", { class: "file" }, ...marked(name, findings))),
+    el("p", { class: "text" }, ...marked(email.body, findings)),
+    ...(email.earlier ? [el("details", { open: true }, el("summary", {}, "Earlier messages"),
+      el("p", { class: "text" }, ...marked(email.earlier, findings)))] : []),
+  );
+}
+
+function pointTo(code, quote) {
+  document.querySelectorAll("mark.active").forEach((m) => m.classList.remove("active"));
+  const target = document.querySelector(`mark[data-code="${code}"]`)
+    ?? [...document.querySelectorAll("mark")].find((m) => quote.includes(m.textContent) || m.textContent.includes(quote));
+  target?.classList.add("active");
+  target?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function explain(item, group) {
+  const seconds = item.result?.seconds;
+  if (group === "done") return `Reply approved ${clock(waited(item))} after the email arrived.`;
+  if (group === "reading") return "This takes a few seconds.";
+  if (!item.result.decision) return "Claude could not read this email. Read it yourself.";
+  if (group === "scam") return "Do not reply.";
+  if (group === "spam") return "No reply needed.";
+  if (group === "check") return item.label === "deal" ? "It looks like a deal, but something needs a check." : "It does not fit deal, spam or scam.";
+  return `The reply was ready in ${Math.round(seconds)} seconds.`;
+}
+
+function renderWhy(decision) {
+  if (!decision.findings.length && !decision.review_reasons.length) return null;
+  const quoted = new Set(decision.findings.map((f) => state.signals[f.code].title));
+  const extra = decision.review_reasons.filter((r) => ![...quoted].some((title) => r.includes(title)));
+  return el("section", {}, el("h3", {}, "Why"),
+    el("ul", { class: "why" }, decision.findings.map((f) => el("li", {},
+      el("button", { onclick: () => pointTo(f.code, f.quote) },
+        state.signals[f.code].title, f.status === "unclear" ? " (not sure)" : "", el("q", {}, f.quote))))),
+    extra.length ? el("ul", { class: "notes" }, extra.map((r) => el("li", {}, r))) : null);
+}
+
+function renderLocks(item) {
+  const done = item.verifications.map((v) => el("p", { class: "lock done" },
+    `${LOCKS[v.action][1].replace(/ (is|are) (locked|not verified)/, "")} checked with ${v.person}, ${v.contact}`));
+  const open = item.open_locks.map((action) => {
+    const error = el("p", { class: "error", role: "alert" });
+    return el("details", { class: "lock" }, el("summary", {}, `${LOCKS[action][0]}. Checked it?`),
+      el("form", { onsubmit: (event) => {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        act(event.submitter, error, () => api(`emails/${item.email.id}/verify`, { action, ...Object.fromEntries(form) }),
+          () => delete state.edits[item.email.id]);
+      } },
+        el("p", {}, "Contact the company through its official website, not through this email."),
+        el("label", {}, "Who did you talk to?", el("input", { name: "person", required: true, autocomplete: "off" })),
+        el("label", {}, "Phone or address you found yourself", el("input", { name: "contact", required: true, autocomplete: "off" })),
+        error, el("div", { class: "buttons" }, el("button", { class: "main-button" }, "I checked it"))));
+  });
+  return open.length || done.length ? el("section", {}, el("h3", {}, "Before you act"), open, done) : null;
+}
+
+function renderTerms(terms) {
+  const rows = Object.entries(TERMS).flatMap(([key, name]) => {
+    const value = Array.isArray(terms[key]) ? terms[key].join(", ") : terms[key];
+    return [el("dt", {}, name), el("dd", { class: value ? "" : "missing" }, value || "Not stated")];
+  });
+  return el("section", {}, el("h3", {}, "The offer"), el("dl", {}, rows));
+}
+
+function renderReply(item) {
+  const id = item.email.id;
+  if (item.approved_at) return el("section", {}, el("h3", {}, "Approved reply"), el("p", { class: "lock done", style: "white-space: pre-wrap" }, item.approved_text));
+  const reply = item.result.reply;
+  if (!reply) return item.result.error ? el("section", {}, el("p", { class: "error" }, "The reply could not be written. Write your own.")) : null;
+
+  const error = el("p", { class: "error", role: "alert" });
+  const draft = el("textarea", { id: "draft", value: state.edits[id] ?? reply.body, oninput: (e) => {
+    state.edits[id] = e.target.value;
+    error.textContent = "";
+    button.textContent = "Approve and copy";
+    confirmed = false;
+  } });
+  let confirmed = false;
+  const button = el("button", { class: "main-button", onclick: () => act(button, error,
+    async () => {
+      const result = await api(`emails/${id}/approve`, { text: draft.value, checked: confirmed });
+      await navigator.clipboard?.writeText(draft.value).catch(() => {});
+      return result;
+    }, null,
+    () => { confirmed = true; button.textContent = "It's correct, approve"; }) }, "Approve and copy");
+  return el("section", {},
+    el("h3", {}, el("label", { htmlFor: "draft" }, reply.kind === "verify" ? "Safe reply while you check" : "Your reply")),
+    draft, error, el("div", { class: "buttons" }, button, el("span", { class: "quiet" }, "Nothing is sent for you.")));
+}
+
+function renderCorrection(item) {
+  if (item.approved_at || !item.result?.decision) return null;
+  const error = el("p", { class: "error", role: "alert" });
+  return el("div", { class: "correct" }, el("p", { class: "quiet" }, "Wrong? Change it to"),
+    el("div", { class: "buttons", style: "margin-top: 8px" }, ["deal", "spam", "scam"].filter((l) => l !== item.label).map((label) =>
+      el("button", { onclick: (event) => act(event.target, error, () => api(`emails/${item.email.id}/label`, { label }),
+        () => delete state.edits[item.email.id]) }, label[0].toUpperCase() + label.slice(1)))), error);
+}
+
+function renderAssistant(item) {
+  const group = groupOf(item);
+  const decision = item.result?.decision;
+  const deal = item.label === "deal" || group === "done";
+  $("assistant").replaceChildren(...[
+    el("div", { class: `verdict ${group === "ready" ? "deal" : group}` }, el("h2", {}, VERDICT[group]), el("p", {}, explain(item, group))),
+    decision && !item.approved_at && renderWhy(decision),
+    decision && deal && renderLocks(item),
+    decision && deal && renderReply(item),
+    decision && deal && renderTerms(item.result.terms),
+    renderCorrection(item),
+  ].filter(Boolean));
+}
+
+// Run a button's action, show what went wrong next to it, then refresh.
+async function act(button, error, action, onDone, onFail) {
+  error.textContent = "";
+  button.disabled = true;
+  try {
+    await action();
+    onDone?.();
+    await refresh(true);
+  } catch (failure) {
+    error.textContent = failure.message;
+    onFail?.();
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function select(id) {
+  state.selected = id;
+  render();
+  showSelected();
+  $("email").scrollTop = $("assistant").scrollTop = 0;
+}
+
+const showSelected = () => document.querySelector('.mail[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+
+function render() {
+  renderList();
+  const item = state.items.find((i) => i.email.id === state.selected);
+  if (!item) return;
+  renderEmail(item);
+  renderAssistant(item);
+}
+
+async function refresh(force = false) {
+  const data = await api("inbox");
+  state.offset = data.now - Date.now() / 1000;
+  state.signals = data.signals;
+  const text = JSON.stringify(data.items);
+  if (!force && text === state.shown) return;  // keep what the manager is typing
+  const before = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
+  state.shown = text;
+  state.items = data.items.toSorted((a, b) => a.received_at - b.received_at);
+  if (!state.items.some((i) => i.email.id === state.selected)) {
+    const order = GROUPS.map(([key]) => key);
+    state.selected = state.items.toSorted((a, b) => order.indexOf(groupOf(a)) - order.indexOf(groupOf(b)))[0]?.email.id;
+  }
+  const after = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
+  if (force || before !== after) render(); else renderList();
+}
+
+$("add").addEventListener("click", () => $("add-dialog").showModal());
+$("add-dialog").querySelector("[data-close]").addEventListener("click", () => $("add-dialog").close());
+$("add-dialog").querySelector("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const f = Object.fromEntries(new FormData(form));
+  act(event.submitter, form.querySelector(".error"), async () => {
+    const item = await api("emails", {
+      creator: { name: f.creator, platform: f.platform, niche: f.niche, followers: f.followers ? Number(f.followers) : null },
+      from_name: f.from_name, from_email: f.from_email, subject: f.subject, body: f.body,
+    });
+    state.selected = item.email.id;
+  }, () => {
+    $("add-dialog").close();
+    setTimeout(showSelected, 300);
+    ["from_name", "from_email", "subject", "body"].forEach((name) => { form.elements[name].value = ""; });
+  });
+});
+$("restart").addEventListener("click", async (event) => {
+  event.target.disabled = true;
+  try { await api("restart", {}); state.edits = {}; await refresh(true); } finally { event.target.disabled = false; }
+});
+
+await refresh(true);
+setInterval(tick, 1000);
+setInterval(() => refresh().catch(() => {}), 1500);

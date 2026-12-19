@@ -1,0 +1,92 @@
+"""The manager screen. Run: uvicorn triage.server:app
+
+There is deliberately no endpoint that sends email, opens a link or opens a file.
+"""
+import time
+import uuid
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from .inbox import Inbox, Refused
+from .models import Creator, Email, Label
+from .signals import SIGNALS
+
+ROOT = Path(__file__).resolve().parent.parent
+app = FastAPI(title="Reply in 5")
+inbox = Inbox(store=ROOT / "out" / "inbox.json", seed=ROOT / "data" / "samples.jsonl")
+
+
+class NewEmail(BaseModel):
+    creator: Creator
+    from_name: str = Field("", max_length=200)
+    from_email: str = Field(min_length=3, max_length=320)
+    subject: str = Field("", max_length=500)
+    body: str = Field(min_length=1, max_length=20_000)
+
+
+class VerifyRequest(BaseModel):
+    action: str
+    person: str = Field(max_length=200)
+    contact: str = Field(max_length=300)
+
+
+class LabelRequest(BaseModel):
+    label: Label
+
+
+class ApproveRequest(BaseModel):
+    text: str = Field(max_length=20_000)
+    checked: bool = False
+
+
+@app.exception_handler(Refused)
+def refused(_: Request, error: Refused):
+    return JSONResponse({"detail": str(error)}, status_code=409)
+
+
+@app.exception_handler(KeyError)
+def missing(_: Request, __: KeyError):
+    return JSONResponse({"detail": "No such email"}, status_code=404)
+
+
+@app.get("/api/inbox")
+def get_inbox():
+    signals = {code: {"title": s.title, "kind": s.kind.value} for code, s in SIGNALS.items()}
+    return {"now": time.time(), "signals": signals, "items": inbox.view()}
+
+
+@app.post("/api/emails")
+def add_email(new: NewEmail):
+    return inbox.add(Email(id=uuid.uuid4().hex[:8], **new.model_dump()))
+
+
+@app.post("/api/emails/{id}/verify")
+def verify(id: str, request: VerifyRequest):
+    return inbox.verify(id, request.action, request.person, request.contact)
+
+
+@app.post("/api/emails/{id}/label")
+def correct_label(id: str, request: LabelRequest):
+    return inbox.correct(id, request.label)
+
+
+@app.post("/api/emails/{id}/approve")
+def approve(id: str, request: ApproveRequest):
+    return inbox.approve(id, request.text, request.checked)
+
+
+@app.post("/api/restart")
+def restart():
+    return inbox.restart()
+
+
+@app.get("/")
+def page():
+    return FileResponse(ROOT / "web" / "index.html")
+
+
+app.mount("/web", StaticFiles(directory=ROOT / "web"), name="web")

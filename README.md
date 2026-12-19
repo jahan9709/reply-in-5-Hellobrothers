@@ -3,7 +3,7 @@
 An assistant for talent managers: it sorts brand emails, pulls out the deal terms and drafts a reply for a person to approve.
 Built for OVO Hack 48, track "Reply in 5 minutes".
 
-**Status:** work in progress. The pipeline runs from the command line; the manager screen and accuracy test come next.
+**Status:** work in progress. The manager screen works; the accuracy test comes next.
 
 ## How it works
 
@@ -22,9 +22,18 @@ If a scam signal cannot be proven, the email goes to a person. It never becomes 
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt      # macOS/Linux: .venv/bin/pip
 copy .env.example .env                              # then add your ANTHROPIC_API_KEY
-.venv\Scripts\python -m triage data/samples.jsonl
+.venv\Scripts\python -m uvicorn triage.server:app    # then open http://localhost:8000
 .venv\Scripts\python -m pytest
 ```
+
+To run a file from the command line instead: `python -m triage data/samples.jsonl`
+
+## The manager screen
+
+- **Green** is ready to reply, **orange** needs a check first, **red** is a scam, **gray** is spam.
+- Every decision shows the sentence that caused it. Click it to find it in the email.
+- Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
+- Approving copies the reply. Nothing is sent. Edits that add new numbers, links or contacts need a second confirmation.
 
 ## Data
 
