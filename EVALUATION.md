@@ -35,3 +35,17 @@ After this test: a thin offer from a named brand is now shown to a person, and a
 All emails above are now known to us, so the next score needs new ones.
 
 Later the same day, a similar address alone was changed from "scam" to "check first", and attachments can be checked. Rerunning the known emails kept 29 of 30 scams and 28 of 30 deals. These are not new test results.
+
+## Test 3: new spam and repeatability, 19 December
+
+- Code under test: commit `cd008c8`. The 30 spam emails were drawn at random from those not used before.
+- One email offers a free course for a review. It was labelled a deal before scoring, following our rule.
+
+| Expected | Deal | Spam | Scam | Total |
+| --- | --- | --- | --- | --- |
+| Deal | 1 | 0 | 0 | 1 |
+| Spam | 2 | 27 | 0 | 29 |
+
+28 of 30 correct. Both mistakes offer free exposure in a newsletter.
+
+**Repeatability:** the 60 scam and deal emails from tests 1 and 2 were judged a second time with the same code. All 60 got the same label and the same review flag.
