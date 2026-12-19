@@ -72,3 +72,10 @@ Later the same day, a similar address alone was changed from "scam" to "check fi
 - The five lost deals have clear offers, but the sender does not say clearly who they represent.
 
 All emails are synthetic and come from one generator, so a real inbox may give a different score.
+
+**After test 4:** two rules were changed, so the 93 of 100 belongs to the older version.
+
+- An offer from a sender who does not clearly name their company is no longer spam. It goes to "check first", and the prepared reply asks for the company name, the sender's role and the official website.
+- Having to install a program to see a brief or contract is now a scam sign on its own. Trying out the app that is being promoted is not.
+
+Test 5 has not been run yet. Its 100 unseen emails and labels are in `data/test_final_2.jsonl`, committed before scoring.

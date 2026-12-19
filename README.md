@@ -3,7 +3,7 @@
 An assistant for talent managers: it sorts brand emails, pulls out the deal terms and drafts a reply for a person to approve.
 Built for OVO Hack 48, track "Reply in 5 minutes".
 
-**Status:** work in progress. In the final test, 93 of 100 unseen synthetic emails were labelled correctly, and all 7 mistakes were marked for a person to check. See [EVALUATION.md](EVALUATION.md).
+**Status:** work in progress. In test 4, 93 of 100 unseen synthetic emails were labelled correctly, and all 7 mistakes were marked for a person to check. Two rules changed after that test and are not scored yet. See [EVALUATION.md](EVALUATION.md).
 
 ## How it works
 
