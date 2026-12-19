@@ -74,14 +74,49 @@ function nameOf(item, group) {
   return group === "scam" ? sender : item.result?.terms.brand || sender;
 }
 
-function oneLine(item, group) {
+// The problem in plain words, for the short summary in the list.
+const CATCH = {
+  pay_to_get_deal: "you have to pay first",
+  overpayment_refund: "you have to send money back",
+  credential_request: "it wants a password, code or access to the channel",
+  suspicious_login: "it wants you to sign in on an unknown site",
+  dangerous_file: "it comes with a risky file",
+  remote_or_command: "it wants to control your computer or make you run something",
+  install_to_continue: "you have to install a program to go on",
+  early_bank_or_id: "it wants bank or ID details too early",
+  ai_instruction: "it tries to trick the AI",
+  fake_alert_or_bill: "it uses a surprise bill or a threat",
+  unsafe_request: "it asks for private photos",
+  account_connect: "it asks you to connect an account",
+  payment_change: "the bank details have changed",
+  payout_details: "it asks for bank details",
+  details_in_conversation: "it asks for bank or ID details",
+  unread_content: "the details are only in a file",
+  software_download: "it wants you to install software",
+  unclear_sender: "it does not say which company it is from",
+  free_address: "a company is writing from a personal address",
+};
+
+// What they want, what they pay, and what is wrong with it: [label, text] for each line.
+function summaryOf(item, group) {
   const result = item.result;
-  if (!result) return "Reading it";
-  if (!result.decision) return "Could not be read";
-  if (group === "ready" || group === "done") return result.terms.compensation ?? "Asks for rates";
-  if (group === "check") return item.open_locks.length ? LOCKS[item.open_locks[0]][1] : result.decision.review_reasons[0];
-  const first = result.decision.findings[0];
-  return first ? state.signals[first.code].title : item.email.subject;
+  if (!result) return [["", "Reading it"]];
+  if (!result.decision) return [["", "Could not be read. Read it yourself."]];
+  const { findings, review_reasons: reasons, rule } = result.decision;
+  if (group === "spam") return [[rule.startsWith("3") ? "Sells" : "No clear offer", item.email.subject]];
+
+  const { compensation, deliverables, deadline } = result.terms;
+  const lines = [];
+  if (compensation || deliverables.length) lines.push(["Pay", compensation ?? "not stated"]);
+  if (deliverables.length) lines.push(["Work", deliverables.join(", ")]);
+  if (!lines.length) lines.push(["About", item.email.subject]);
+  if (group === "scam" || group === "check") {
+    const strong = findings.find((f) => kind(f) === "strong");
+    const finding = (group === "scam" && strong) || findings[0];
+    const problem = finding ? CATCH[finding.code] ?? state.signals[finding.code].title.toLowerCase() : reasons[0]?.toLowerCase();
+    if (problem) lines.push([group === "scam" ? "Scam" : "Check", problem]);
+  } else if (deadline) lines.push(["Due", deadline]);
+  return lines;
 }
 
 function renderList() {
@@ -94,7 +129,8 @@ function renderList() {
       el("strong", {}, nameOf(item, key)),
       ["ready", "check", "done", "reading"].includes(key)
         ? el("span", { class: "clock", "data-id": item.email.id, title: "Time since it arrived" }) : el("span"),
-      el("span", {}, oneLine(item, key)),
+      ...summaryOf(item, key).map(([label, text]) =>
+        el("span", { class: ["Scam", "Check"].includes(label) ? "gist problem" : "gist", title: text }, label && el("b", {}, `${label}: `), text)),
     )),
   ]);
   $("list").replaceChildren(...nodes.flat(2));
