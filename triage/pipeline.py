@@ -11,8 +11,9 @@ from .claude import ClaudeUnavailable
 from .evidence import is_quoted
 from .extract import Extraction, ReportedSignal, extract
 from .models import DealTerms, Decision, Email, Finding
-from .reply import Reply, draft_reply
+from .reply import Reply, basic_reply, draft_reply
 from .rules import decide
+from .signals import SIGNALS, Kind
 
 
 class Result(BaseModel):
@@ -24,6 +25,7 @@ class Result(BaseModel):
     dropped_terms: list[str] = []
     reply: Reply | None = None
     seconds: float = 0
+    saved: bool = False  # read by Claude in an earlier run, not just now
 
 
 def _code_for(signal: ReportedSignal, email: Email, we_replied: bool) -> str:
@@ -67,6 +69,7 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
     proven += checks.check_headers(email)
     proven += checks.check_links(email)
     proven += checks.check_files(email)
+    proven += checks.check_file_login(email)
     proven += checks.check_pay(email.creator, found.terms.usd_per_deliverable, terms.compensation)
 
     if found.facts.purpose == "collaboration" and not found.facts.sender_identified:
@@ -97,5 +100,22 @@ def process(email: Email, with_reply: bool = True) -> Result:
             result.reply = draft_reply(email, result.decision, result.terms)
         except ClaudeUnavailable as error:
             result.error = f"No draft: {error}"
+            result.reply = basic_reply(email, result.terms) if result.decision.label == "deal" else None
     result.seconds = round(time.perf_counter() - start, 1)
+    return result
+
+
+def recheck_files(email: Email, before: Result) -> Result:
+    """A file was added but Claude is not available: keep the earlier reading and add what code can see."""
+    found = checks.check_files(email) + checks.check_file_login(email)
+    result = before.model_copy(deep=True)
+    decision = result.decision
+    known = {f.code for f in decision.findings}
+    decision.findings += [f for f in found if f.code not in known]
+    if any(SIGNALS[f.code].kind is Kind.STRONG for f in found):
+        decision.label, decision.rule = "scam", "1: strong signal"
+        result.reply = None
+    else:
+        decision.needs_review = True
+        decision.review_reasons.append("Claude has not read the file. Only the automatic file checks were done")
     return result

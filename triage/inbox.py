@@ -11,8 +11,8 @@ from .claude import ClaudeUnavailable
 from .evidence import normalize
 from .files import inspect
 from .models import Email, Label
-from .pipeline import Result, process
-from .reply import Draft, draft_reply, find_problems
+from .pipeline import Result, process, recheck_files
+from .reply import Draft, basic_reply, draft_reply, find_problems
 
 
 class Refused(ValueError):
@@ -28,10 +28,23 @@ class Verification(BaseModel):
     at: float
 
 
+class Saved(BaseModel):
+    """An email and what Claude really answered in an earlier run."""
+
+    email: Email
+    result: Result
+
+
+def load_saved(file: Path) -> dict[str, Saved]:
+    lines = file.read_text(encoding="utf-8").splitlines() if file.exists() else []
+    return {row.email.id: row for row in map(Saved.model_validate_json, filter(str.strip, lines))}
+
+
 class Item(BaseModel):
     email: Email
     received_at: float
     result: Result | None = None
+    before_files: Result | None = None  # the reading from before a file was added
     corrected_label: Label | None = None
     verifications: list[Verification] = Field(default_factory=list)
     approved_at: float | None = None
@@ -54,8 +67,9 @@ class Item(BaseModel):
 
 
 class Inbox:
-    def __init__(self, store: Path, seed: Path | None = None):
+    def __init__(self, store: Path, seed: Path | None = None, saved: dict[str, Saved] | None = None):
         self._store = store
+        self._saved = saved or {}
         self._lock = RLock()
         self._pool = ThreadPoolExecutor(max_workers=4)
         self._items: dict[str, Item] = {}
@@ -93,6 +107,7 @@ class Inbox:
             files = [f for f in item.email.files if f.name != name] + [report]
             names = list(dict.fromkeys([*item.email.attachments, name]))
             item.email = item.email.model_copy(update={"files": files, "attachments": names})
+            item.before_files = item.before_files or item.result
             item.result, item.corrected_label = None, None
             self._save()
         self._pool.submit(self._process, id)
@@ -152,12 +167,13 @@ class Inbox:
             with_files = [i for i in self._items.values() if i.email.files]
             for item in with_files:
                 item.email = item.email.model_copy(update={"files": []})
-                item.result = None
+                item.result, item.before_files = item.before_files, None
             self._save()
         for item in with_files:
-            self._pool.submit(self._process, item.email.id)
+            if item.result is None:
+                self._pool.submit(self._process, item.email.id)
         for item in changed:
-            if item not in with_files:
+            if item.result:
                 self._redraft(item)
         return self.view()
 
@@ -171,7 +187,13 @@ class Inbox:
         item = self._items.get(id)
         if item is None:  # removed while waiting its turn
             return
-        result = process(item.email)
+        saved = self._saved.get(id)
+        if saved and saved.email == item.email:
+            result = saved.result.model_copy(deep=True, update={"saved": True})
+        else:
+            result = process(item.email)
+            if not result.decision and item.before_files:
+                result = recheck_files(item.email, item.before_files)
         with self._lock:
             item.result = result
             self._save()
@@ -184,7 +206,7 @@ class Inbox:
             verified = [v.action for v in item.verifications]
             reply, error = draft_reply(item.email, decision, item.result.terms, verified), None
         except ClaudeUnavailable as failure:
-            reply, error = item.result.reply, f"No new draft: {failure}"
+            reply, error = basic_reply(item.email, item.result.terms), f"No new draft: {failure}"
         with self._lock:
             item.result.reply, item.result.error = reply, error
             self._save()

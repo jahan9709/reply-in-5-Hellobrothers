@@ -81,6 +81,29 @@ def _verify_note(email: Email, decision: Decision, terms: DealTerms) -> str:
     )
 
 
+ASK_FOR = {
+    "compensation": "the budget",
+    "deliverables": "the exact work you have in mind",
+    "deadline": "your timeline",
+    "usage_rights": "where and how long you would use the content",
+    "exclusivity": "whether you need exclusivity",
+    "payment_terms": "when payment is made",
+}
+
+
+def basic_reply(email: Email, terms: DealTerms) -> Reply:
+    """A fixed reply without AI, for when Claude is not available. It only asks for missing terms."""
+    name = email.from_name.split()[0] if email.from_name else "there"
+    about = f" about {terms.brand}" if terms.brand else ""
+    asks = [ASK_FOR[term] for term in terms.missing()[:3]]
+    listed = " and ".join([", ".join(asks[:-1]), asks[-1]] if len(asks) > 1 else asks)
+    question = f"To look at it properly, could you tell us {listed}?" if asks else "We are looking at the details now."
+    subject = email.subject if email.subject.lower().startswith("re:") else f"Re: {email.subject}"
+    body = (f"Hi {name},\n\nThank you for your message{about}. {question}\n\n"
+            "We'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]")
+    return Reply(kind="basic", subject=subject, body=body)
+
+
 def draft_reply(email: Email, decision: Decision, terms: DealTerms, verified: list[str] | None = None) -> Reply | None:
     """Scams and spam get no reply. Deals with a locked action get a fixed verification note."""
     if decision.label != "deal":

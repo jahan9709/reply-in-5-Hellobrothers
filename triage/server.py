@@ -15,15 +15,17 @@ from pydantic import BaseModel, Field
 
 from .eml import read_eml
 from .feed import Feed, PracticeEmails
-from .inbox import Inbox, Refused
+from .inbox import Inbox, Refused, load_saved
 from .models import Creator, Email, Label
 from .signals import SIGNALS
 
 ROOT = Path(__file__).resolve().parent.parent
 app = FastAPI(title="Reply in 5")
-inbox = Inbox(store=ROOT / "out" / "inbox.json", seed=ROOT / "data" / "samples.jsonl")
-practice = PracticeEmails(inbox, [ROOT / "data" / f"{name}.jsonl" for name in
-                                  ("test_deal", "test_scam", "test_spam", "test_spam_2")])
+SEED = ROOT / "data" / "samples.jsonl"
+saved = load_saved(ROOT / "data" / "saved_results.jsonl")
+inbox = Inbox(store=ROOT / "out" / "inbox.json", seed=SEED, saved=saved)
+samples = {Email.model_validate_json(line).id for line in SEED.read_text(encoding="utf-8").splitlines()}
+practice = PracticeEmails(inbox, [row.email for id, row in saved.items() if id not in samples])
 feed = Feed(inbox, practice)
 
 

@@ -103,6 +103,19 @@ def check_free_address(email: Email, for_company: bool, admits_no_website: bool)
     return []
 
 
+LOGIN_REQUEST = re.compile(
+    r"(?:sign|log)[ -]?in (?:with|using|to) your (?:google|gmail|youtube|instagram|tiktok|facebook|meta|apple|microsoft)\b[^.\n]*", re.I)
+
+
+def check_file_login(email: Email) -> list[Finding]:
+    """A file that asks for an account sign-in and links to a site nobody has approved."""
+    for file in email.files:
+        match = LOGIN_REQUEST.search(file.text)
+        if match and any(not is_trusted(host) for link in file.links for host in hosts(link)):
+            return [Finding(code="suspicious_login", quote=match[0].strip(), source="code")]
+    return []
+
+
 def check_files(email: Email) -> list[Finding]:
     text = "\n".join([email.earlier, email.body, *(file.text for file in email.files)])
     found = [name for name in email.attachments if RISKY_FILE.search(name)]

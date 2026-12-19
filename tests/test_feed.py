@@ -20,11 +20,9 @@ def wait_for(check):
 def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "process", lambda email: Result(
         id=email.id, terms=DealTerms(), decision=Decision(label="spam", rule="3")))
-    file = tmp_path / "practice.jsonl"
-    file.write_text("\n".join(
-        Email(id=f"p{n}", from_email="a@b.example", body="hi").model_dump_json() for n in range(3)), encoding="utf-8")
+    emails = [Email(id=f"p{n}", from_email="a@b.example", body="hi") for n in range(3)]
     box = Inbox(tmp_path / "inbox.json")
-    return box, PracticeEmails(box, [file])
+    return box, PracticeEmails(box, emails)
 
 
 def test_every_email_arrives_once_and_then_it_stops(setup):

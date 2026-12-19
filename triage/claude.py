@@ -33,7 +33,7 @@ def ask(system: str, content: str, shape: type[T], effort: str = "medium") -> T:
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
         )
-    except anthropic.APIError as error:
+    except (anthropic.AnthropicError, TypeError) as error:  # TypeError: no API key was set
         raise ClaudeUnavailable(str(error)) from error
     except ValueError as error:  # the answer did not match the requested shape
         raise ClaudeUnavailable(f"Unreadable answer: {error}") from error

@@ -217,9 +217,11 @@ function explain(item, group) {
   if (group === "done") return `Reply approved ${clock(waited(item))} after the email arrived.`;
   if (group === "reading") return "This takes a few seconds.";
   if (!item.result.decision) return "Claude could not read this email. Read it yourself.";
-  if (group === "scam") return "Do not reply.";
-  if (group === "spam") return "No reply needed.";
-  if (group === "check") return item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.";
+  const when = item.result.saved ? " Saved result from an earlier run." : "";
+  if (group === "scam") return `Do not reply.${when}`;
+  if (group === "spam") return `No reply needed.${when}`;
+  if (group === "check") return (item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.") + when;
+  if (when) return `Saved result from an earlier run. Claude read it in ${Math.round(seconds)} seconds.`;
   return `The reply was ready in ${Math.round(seconds)} seconds.`;
 }
 
@@ -284,7 +286,7 @@ function renderReply(item) {
     }, null,
     () => { confirmed = true; button.textContent = "It's correct, approve"; }) }, "Approve and copy");
   return el("section", {},
-    el("h3", {}, el("label", { htmlFor: "draft" }, reply.kind === "verify" ? "Safe reply while you check" : "Your reply")),
+    el("h3", {}, el("label", { htmlFor: "draft" }, { verify: "Safe reply while you check", basic: "Basic reply, written without AI" }[reply.kind] ?? "Your reply")),
     draft, error, el("div", { class: "buttons" }, button, el("span", { class: "quiet" }, "Nothing is sent for you.")));
 }
 
@@ -374,7 +376,7 @@ async function refresh(force = false) {
 function showFeed(arriving) {
   state.arriving = arriving;
   $("feed").textContent = arriving ? "Stop" : "Start";
-  $("feed-note").textContent = arriving ? "Practice emails are arriving" : "Practice emails are paused";
+  $("feed-note").textContent = arriving ? "Practice emails with saved results are arriving" : "Practice emails are paused";
   document.body.classList.toggle("arriving", arriving);
 }
 

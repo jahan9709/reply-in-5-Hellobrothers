@@ -1,11 +1,11 @@
 """Emails that keep arriving between Start and Stop.
 
 The source is any function that returns the next new email, or None when there is none left.
-Today that is a set of made-up practice emails. A real inbox can be plugged in the same way.
+Today that is a set of made-up practice emails with saved results, so it costs nothing.
+A real inbox can be plugged in the same way.
 """
 import random
 from collections.abc import Callable
-from pathlib import Path
 from threading import Event, Lock, Thread
 
 from .inbox import Inbox
@@ -13,10 +13,9 @@ from .models import Email
 
 
 class PracticeEmails:
-    def __init__(self, inbox: Inbox, files: list[Path]):
+    def __init__(self, inbox: Inbox, emails: list[Email]):
         self._inbox = inbox
-        lines = [line for file in files for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
-        self._emails = [Email.model_validate_json(line) for line in lines]
+        self._emails = list(emails)
         random.Random(5).shuffle(self._emails)  # mixed, but in the same order every time
         self.ids = {email.id for email in self._emails}
 
@@ -26,7 +25,7 @@ class PracticeEmails:
 
 
 class Feed:
-    def __init__(self, inbox: Inbox, next_email: Callable[[], Email | None], seconds: float = 15):
+    def __init__(self, inbox: Inbox, next_email: Callable[[], Email | None], seconds: float = 8):
         self._inbox, self._next_email, self._seconds = inbox, next_email, seconds
         self._lock = Lock()
         self._stop: Event | None = None  # set while emails are arriving

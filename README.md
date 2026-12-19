@@ -34,10 +34,17 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - In a narrow window it is just a small list, made to sit next to an email app. Click an email and a side panel opens with the reasons and the reply. **Show email** puts the email in the middle.
 - Every decision shows the sentence that caused it. Click it to find it in the email.
 - Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
-- **Start** makes a new practice email arrive every 15 seconds until **Stop**. **Start over** removes them and resets the demo. Each email costs one or two Claude calls.
+- **Start** makes a new practice email arrive every 8 seconds until **Stop**. **Start over** removes them and resets the demo.
 - **Original email file (.eml)** checks the most: the reply address, where each link really goes, hidden text, attachments and the SPF, DKIM and DMARC results. Typed-in text has none of that, so those checks are skipped. Try `data/files/Copperpan_original.eml`.
 - **Check a file safely** takes the text and links out of a PDF, Word or text file in a separate process and reads them with the email. Programs, macros and scripts are flagged. Locked archives and pictures are reported as not checked, never as fine. Try it with `data/files/Nordlane_brief.pdf`.
 - Approving copies the reply. Nothing is sent. Edits that add new numbers, links or contacts need a second confirmation.
+
+## Without an API key
+
+The app opens and the demo works without a key or credit. The sample and practice emails come with the results Claude gave in earlier runs (`data/saved_results.jsonl`), and the screen says so. The practice results are from test 4, mistakes included.
+
+- **Needs Claude:** reading an email you add yourself, and writing a tailored reply. A new email is shown as "could not be read", never as safe or spam.
+- **Works without it:** the rules, locks, approvals, file inspection, and a check for account sign-in requests hidden in a file. Deals get a basic reply written without AI that only asks for missing terms.
 
 ## Data
 
