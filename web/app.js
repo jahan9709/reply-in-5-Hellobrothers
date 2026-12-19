@@ -164,7 +164,7 @@ function explain(item, group) {
   if (!item.result.decision) return "Claude could not read this email. Read it yourself.";
   if (group === "scam") return "Do not reply.";
   if (group === "spam") return "No reply needed.";
-  if (group === "check") return item.label === "deal" ? "It looks like a deal, but something needs a check." : "It does not fit deal, spam or scam.";
+  if (group === "check") return item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.";
   return `The reply was ready in ${Math.round(seconds)} seconds.`;
 }
 
