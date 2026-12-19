@@ -13,7 +13,7 @@ ReportedCode = Literal[
     "pay_to_get_deal", "overpayment_refund", "credential_request", "account_access", "dangerous_file",
     "remote_or_command", "early_bank_or_id", "ai_instruction", "fake_alert_or_bill", "unsafe_request",
     "unknown_platform", "software_download", "chat_only", "avoids_calls", "crypto_pay", "pressure",
-    "evasive_terms", "payout_details", "payment_change", "unread_content",
+    "evasive_terms", "payout_details", "payment_change", "address_change", "unread_content",
 ]
 
 SYSTEM = f"""You read inbound email for a talent manager who represents social media creators.
@@ -47,6 +47,7 @@ SIGNALS
 - evasive_terms: avoids basic details or gives only vague promises. A simple request for rates does not count.
 - payout_details: asks for bank or tax details after terms are agreed.
 - payment_change: announces bank or payment details different from before.
+- address_change: explains that this or later messages come from a different address or domain than usual.
 - unread_content: key terms exist only in an attachment, image, QR code or document link. An extra media kit does not count.
 
 Trusted platforms: {", ".join(sorted(TRUSTED_PLATFORMS))}. Do not report unknown_platform for these.
@@ -57,7 +58,7 @@ SENDER
 - admits_no_website: the sender openly says the business has no website or company address yet.
 
 FACTS
-- purpose: collaboration (offers or continues paid, gifted, commission, agency, podcast or event work), selling_to_creator (wants the creator to buy a service, course, subscription or discounted product), promotion (newsletter or general marketing), other.
+- purpose: collaboration (offers or continues paid, gifted, commission, agency, podcast or event work, or an exchange without money such as access or a feature), selling_to_creator (wants the creator to buy a service, course, subscription or discounted product; an "ambassador" role that brings only a discount code or early access also counts), promotion (newsletter or general marketing), other.
 - sender_identified: the brand, agency or show is named.
 - written_for_creator: mentions this creator's channel, niche or content, not just their name.
 - active_collaboration: continues a specific earlier conversation or agreed work. A "Re:" subject alone is not enough.

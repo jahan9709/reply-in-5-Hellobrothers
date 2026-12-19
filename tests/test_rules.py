@@ -28,6 +28,11 @@ def test_signals_decide_the_label(codes, label, review):
     assert (result.label, result.needs_review) == (label, review)
 
 
+def test_thin_offer_is_shown_to_a_person_instead_of_vanishing():
+    result = decide([], [], COLLAB.model_copy(update={"written_for_creator": False}), DealTerms())
+    assert result.label == "spam" and result.needs_review
+
+
 def test_unproven_scam_signal_never_becomes_a_deal():
     result = decide([], found("credential_request"), COLLAB, TERMS)
     assert result.label != "deal" and result.needs_review

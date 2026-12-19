@@ -63,6 +63,8 @@ SIGNALS: dict[str, Signal] = {
         Kind.HOLD, "Asks for bank or ID details before a contract", locks=Action.SHARE_DETAILS),
     "free_address": Signal(
         Kind.HOLD, "Says it is a company but writes from a personal address", locks=Action.VERIFY_SENDER),
+    "address_change": Signal(
+        Kind.HOLD, "Says it now uses a different address", locks=Action.VERIFY_SENDER),
     "payment_change": Signal(Kind.HOLD, "Bank or payment details changed", locks=Action.CHANGE_PAYOUT),
     "buy_first_platform": Signal(Kind.HOLD, "Official buy-first reimbursement", locks=Action.PAY),
     "unread_content": Signal(Kind.HOLD, "Key details are only in a file, image or link", locks=Action.OPEN_FILE),

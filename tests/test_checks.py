@@ -1,6 +1,6 @@
 import pytest
 
-from triage.checks import check_files, check_free_address, check_pay, check_sender, has_hidden_text, is_trusted, site
+from triage.checks import check_mentioned_domains, check_files, check_free_address, check_pay, check_sender, has_hidden_text, is_trusted, site
 from triage.evidence import is_quoted
 from triage.models import Creator, Email
 
@@ -44,6 +44,11 @@ def test_unknown_official_domain_is_not_a_finding():
 ])
 def test_company_on_a_personal_address(sender, company, no_website, expected):
     assert codes(check_free_address(mail(from_email=sender), company, no_website)) == expected
+
+
+def test_two_nearly_identical_domains_in_one_email():
+    assert codes(check_mentioned_domains(mail(body="We write from glowlab.example today"))) == ["typo_domain"]
+    assert check_mentioned_domains(mail(body="See www.glowlabs.example and sparkmedia.example")) == []
 
 
 def test_files():

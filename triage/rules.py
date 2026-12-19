@@ -26,6 +26,8 @@ def decide(findings: list[Finding], unproven: list[Finding], facts: Facts, terms
         label, rule = "spam", "3: selling or promotion"
     elif not (facts.written_for_creator or facts.active_collaboration or terms.has_concrete_term()):
         label, rule = "spam", "4: not written for this creator and no terms"
+        if facts.purpose == "collaboration" and facts.sender_identified:
+            reasons.append("May be a real offer, but it says very little")
     elif facts.purpose == "collaboration" and facts.sender_identified:
         label, rule = "deal", "5: collaboration from an identified sender"
     else:

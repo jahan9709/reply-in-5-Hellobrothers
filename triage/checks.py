@@ -64,6 +64,13 @@ def check_sender(email: Email, claims_staff: bool, official_domain: str | None) 
     return []
 
 
+def check_mentioned_domains(email: Email) -> list[Finding]:
+    """An email that mixes two nearly identical domains, such as pure-plate and pure-plat."""
+    sender = site(email.from_email)
+    twins = sorted(h for h in hosts(f"{email.earlier}\n{email.body}") if imitates(h, sender))
+    return [Finding(code="typo_domain", quote=twins[0], source="code")] if twins else []
+
+
 def check_free_address(email: Email, for_company: bool, admits_no_website: bool) -> list[Finding]:
     """A company on a personal address needs a check, unless it openly says it has no website yet."""
     if for_company and not admits_no_website and site(email.from_email) in FREE_MAIL:
