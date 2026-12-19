@@ -64,6 +64,7 @@ FACTS
 TERMS
 Copy value exactly as written, or use null. Never infer a value.
 - compensation: cash, commission or free product. usd_per_deliverable: the cash for one deliverable in US dollars if it can be worked out, otherwise null.
+- deliverables: one item per piece of work, each copied as one unbroken passage.
 - deadline: the date for content or for a reply. brand: the company being promoted, not its agency."""
 
 
