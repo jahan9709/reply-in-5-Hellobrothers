@@ -88,3 +88,18 @@ def test_risky_email_never_reaches_the_drafting_model(label, locks, kind, monkey
 
 def test_every_lock_has_a_sentence():
     assert set(VERIFY_LINES) == {a.value for a in Action}
+
+
+def test_an_offer_from_an_unclear_sender_is_asked_who_they_are():
+    found = extraction(compensation="$2,400")
+    found.facts.sender_identified = False
+    decision, terms, _ = pipeline.judge(EMAIL, found)
+    assert decision.label == "deal" and decision.needs_review and decision.locked_actions == ["agree_terms"]
+    reply = draft_reply(EMAIL, decision, terms)
+    assert reply.kind == "verify" and "official website" in reply.body and "full name of the company" in reply.body
+
+
+def test_an_unclear_seller_is_still_spam():
+    found = extraction(compensation="$2,400")
+    found.facts.sender_identified, found.facts.purpose = False, "selling_to_creator"
+    assert pipeline.judge(EMAIL, found)[0].label == "spam"

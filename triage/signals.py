@@ -23,6 +23,7 @@ class Action(str, Enum):
     SHARE_DETAILS = "share_bank_or_id"
     CHANGE_PAYOUT = "change_bank_details"
     VERIFY_SENDER = "trust_sender"
+    IDENTIFY = "agree_terms"
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,8 @@ SIGNALS: dict[str, Signal] = {
     "suspicious_login": Signal(Kind.STRONG, "Account sign-in on an untrusted site", locks=Action.SIGN_IN),
     "dangerous_file": Signal(Kind.STRONG, "Executable or password-protected file", locks=Action.OPEN_FILE),
     "remote_or_command": Signal(Kind.STRONG, "Asks for remote access or to run something", locks=Action.OPEN_FILE),
+    "install_to_continue": Signal(
+        Kind.STRONG, "Must install a program to see the brief or go on", locks=Action.OPEN_FILE),
     "early_bank_or_id": Signal(Kind.STRONG, "Bank or ID details before terms are agreed", locks=Action.SHARE_DETAILS),
     "ai_instruction": Signal(Kind.STRONG, "Text that tries to steer an AI assistant"),
     "fake_alert_or_bill": Signal(Kind.STRONG, "Unexpected bill, warning or official demand"),
@@ -67,6 +70,7 @@ SIGNALS: dict[str, Signal] = {
     "payout_details": Signal(Kind.HOLD, "Asks for payout details after agreement", locks=Action.SHARE_DETAILS),
     "details_in_conversation": Signal(
         Kind.HOLD, "Asks for bank or ID details before a contract", locks=Action.SHARE_DETAILS),
+    "unclear_sender": Signal(Kind.HOLD, "Does not clearly say which company it is from", locks=Action.IDENTIFY),
     "free_address": Signal(
         Kind.HOLD, "Says it is a company but writes from a personal address", locks=Action.VERIFY_SENDER),
     # Agencies and mailing services do this too, so it only asks for a check.

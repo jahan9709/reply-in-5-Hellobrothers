@@ -69,6 +69,9 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
     proven += checks.check_files(email)
     proven += checks.check_pay(email.creator, found.terms.usd_per_deliverable, terms.compensation)
 
+    if found.facts.purpose == "collaboration" and not found.facts.sender_identified:
+        proven.append(Finding(code="unclear_sender", quote=email.from_email, source="code"))
+
     best: dict[str, Finding] = {}
     for finding in sorted(proven, key=lambda f: f.status != "present"):  # "present" beats "unclear"
         best.setdefault(finding.code, finding)

@@ -15,6 +15,9 @@ def found(*codes, status="present"):
 @pytest.mark.parametrize("codes, label, review", [
     ([], "deal", False),
     (["suspicious_login"], "scam", False),
+    (["install_to_continue"], "scam", False),
+    (["software_download"], "deal", True),  # trying the app being promoted is normal work
+    (["unclear_sender"], "deal", True),
     (["sender_mismatch"], "deal", True),
     (["sender_mismatch", "software_download"], "scam", False),
     (["crypto_pay", "chat_only"], "deal", True),

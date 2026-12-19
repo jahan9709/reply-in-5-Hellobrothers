@@ -23,8 +23,8 @@ Never accept a price, date, right or exclusivity. Never state the creator's rate
 Do not add any number, date, link or contact that is not in the email. Do not promise that the creator will take part.
 Sign as "[Manager name]"."""
 
-# Fixed wording for deals with a locked action. The sender is never asked who to contact for
-# verification: a scammer would simply name an accomplice.
+# Fixed wording for deals with a locked action. The sender may be asked who they are, but never who
+# to contact for verification: a scammer would simply name an accomplice.
 VERIFY_LINES = {
     "sign_in": "We don't connect or sign in to accounts through links in email.",
     "open_file": "We can't open attachments or install anything at this stage, so please put the key details in the body of an email.",
@@ -32,6 +32,7 @@ VERIFY_LINES = {
     "share_bank_or_id": "We'll share payout details only after that check.",
     "change_bank_details": "We won't act on new payment details until we've confirmed them by phone, using the number we already have on file.",
     "trust_sender": "We noticed this message didn't come from a company address.",
+    "agree_terms": "Could you tell us the full name of the company, your role there and its official website?",
 }
 
 _FIGURE = re.compile(r"\d[\d,.]*\d|\d")
@@ -65,7 +66,14 @@ def find_problems(draft: Draft, email: Email) -> list[str]:
 def _verify_note(email: Email, decision: Decision, terms: DealTerms) -> str:
     name = email.from_name.split()[0] if email.from_name else "there"
     about = f" about {terms.brand}" if terms.brand else ""
-    lines = " ".join(VERIFY_LINES[action] for action in decision.locked_actions)
+    actions = sorted(decision.locked_actions, key=lambda a: a != "agree_terms")  # the question comes first
+    lines = " ".join(VERIFY_LINES[action] for action in actions)
+    if "agree_terms" in actions:
+        return (
+            f"Hi {name},\n\nThank you for your message{about}. Before we talk about the details, we'd like to know "
+            f"who we are working with. {lines}\n\nWe'll check this on our side and then come back to you about "
+            "the offer.\n\nBest,\n[Manager name]"
+        )
     return (
         f"Hi {name},\n\nThank you for your message{about}. Before we take the next step, we'll confirm it "
         f"with the company ourselves, using contact details from its official website. {lines}\n\n"

@@ -19,6 +19,7 @@ const LOCKS = {
   share_bank_or_id: ["Don't share bank or ID details", "Details are locked"],
   change_bank_details: ["Don't use the new bank details", "Bank change is locked"],
   trust_sender: ["Don't trust this address yet", "Sender is not verified"],
+  agree_terms: ["Don't agree to anything yet", "Company is not verified"],
 };
 const TERMS = {
   brand: "Brand", compensation: "Pay", deliverables: "Work", deadline: "Deadline",
