@@ -64,6 +64,7 @@ function groupOf(item) {
 }
 
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+const isDeal = (item) => Boolean(item.result?.decision) && item.label === "deal";
 const waited = (item) => Math.max(0, (item.approved_at ?? Date.now() / 1000 + state.offset) - item.received_at);
 
 // A scam is listed under its sender, so a real brand is never shown as the scammer.
@@ -147,6 +148,7 @@ function renderEmail(item) {
     el("p", { class: "text" }, ...marked(email.body, findings)),
     ...(email.earlier ? [el("details", { open: true }, el("summary", {}, "Earlier messages"),
       el("p", { class: "text" }, ...marked(email.earlier, findings)))] : []),
+    ...(isDeal(item) ? [renderTerms(result.terms)] : []),
   );
 }
 
@@ -214,7 +216,7 @@ function renderTerms(terms) {
     const value = Array.isArray(terms[key]) ? terms[key].join(", ") : terms[key];
     return [el("dt", {}, name), el("dd", { class: value ? "" : "missing" }, value || "Not stated")];
   });
-  return el("section", {}, el("h3", {}, "The offer"), el("dl", {}, rows));
+  return el("section", { class: "offer" }, el("h3", {}, "The offer"), el("dl", {}, rows));
 }
 
 function renderReply(item) {
@@ -255,7 +257,7 @@ function renderCorrection(item) {
 function renderAssistant(item) {
   const group = groupOf(item);
   const decision = item.result?.decision;
-  const deal = item.label === "deal" || group === "done";
+  const deal = isDeal(item);
   $("assistant").replaceChildren(...[
     el("div", { class: `verdict ${group === "ready" ? "deal" : group}` },
       el("div", { class: "panel-buttons" },
@@ -265,9 +267,9 @@ function renderAssistant(item) {
         el("button", { onclick: () => select(null) }, "Close")),
       el("h2", {}, VERDICT[group]), el("p", {}, explain(item, group))),
     decision && !item.approved_at && renderWhy(decision),
-    decision && deal && renderLocks(item),
-    decision && deal && renderReply(item),
-    decision && deal && renderTerms(item.result.terms),
+    deal && renderLocks(item),
+    deal && renderReply(item),
+    deal && renderTerms(item.result.terms),  // only visible while the email is hidden
     renderCorrection(item),
   ].filter(Boolean));
 }

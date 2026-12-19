@@ -91,10 +91,13 @@ mark.active { outline: 3px solid var(--ink); }
 .why button { width: 100%; text-align: left; padding: 10px 14px; border-color: var(--line); background: var(--page); }
 .why q { display: block; margin-top: 2px; font-size: 15px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
 .notes { padding-left: 20px; font-size: 15px; }
-#assistant dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; }
-#assistant dt { color: var(--muted); }
-#assistant dd { font-weight: 600; overflow-wrap: anywhere; }
-#assistant dd.missing { color: var(--check); font-weight: 400; }
+.offer dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; }
+.offer dt { color: var(--muted); }
+.offer dd { font-weight: 600; overflow-wrap: anywhere; }
+.offer dd.missing { color: var(--check); font-weight: 400; }
+#email .offer { margin-top: 28px; max-width: 66ch; padding: 18px 22px; border: 2px solid var(--deal); border-radius: 12px; }
+#email .offer h3 { margin-bottom: 10px; font-size: 19px; color: var(--deal); }
+#assistant .offer { display: none; }
 .lock { margin-top: 8px; padding: 12px 14px; border-radius: 10px; background: var(--check-soft); }
 .lock summary { cursor: pointer; font-weight: 600; }
 .lock form { display: grid; gap: 10px; margin-top: 12px; }
@@ -118,6 +121,7 @@ dialog form { display: grid; gap: 14px; }
   body.open { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
   body.open #sidebar { border-right: 1px solid var(--line); }
   body.open #assistant { display: block; height: 100vh; border-left: 0; }
+  body.open:not(.with-email) #assistant .offer { display: block; }
   .panel-buttons { display: flex; gap: 8px; float: right; }
   .panel-buttons button { padding: 5px 12px; font-size: 15px; color: var(--ink); }
   .verdict { position: sticky; top: 0; z-index: 1; padding: 16px 24px; }
