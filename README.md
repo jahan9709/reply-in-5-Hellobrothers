@@ -41,7 +41,7 @@ To run a file from the command line instead: `python -m triage data/samples.json
 
 ## Claude or Gemini
 
-Put `GEMINI_API_KEY` in `.env` to read new emails with Google Gemini instead of Claude. It has a free tier, but Google may use what is sent there, so use made-up emails only. The rules, locks and checks are the same code for both. **All scores in EVALUATION.md are Claude's. Gemini has not been scored.**
+Put `GEMINI_API_KEY` in `.env` to read new emails with Google Gemini instead of Claude. It has a free tier, but Google may use what is sent there, so use made-up emails only. If one free model is busy, the next one is tried. The rules, locks and checks are the same code for both. **All scores in EVALUATION.md are Claude's. Gemini has not been scored.**
 
 ## Without an API key
 
