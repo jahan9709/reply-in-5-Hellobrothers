@@ -7,3 +7,4 @@ tldextract
 pytest
 httpx
 pypdf
+google-auth-oauthlib

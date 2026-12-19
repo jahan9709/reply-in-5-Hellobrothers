@@ -452,6 +452,7 @@ async function refresh(force = false) {
   state.offset = data.now - Date.now() / 1000;
   state.signals = data.signals;
   showFeed(data.arriving);
+  showGmail(data.gmail);
   const text = JSON.stringify(data.items);
   if (!force && text === state.shown) return;  // keep what the manager is typing
   const before = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
@@ -473,6 +474,30 @@ function showFeed(arriving) {
   document.body.classList.toggle("arriving", arriving);
 }
 
+// Gmail: read only, and only emails with one label. Hidden until a Google client file is set up.
+function showGmail(gmail) {
+  state.gmail = gmail.running;
+  $("gmail").hidden = !gmail.available;
+  if (!$("gmail").disabled) $("gmail").textContent = gmail.running ? "Stop Gmail" : "Connect Gmail";
+  const note = gmail.running ? "Gmail: new emails labelled “Reply in 5”" : gmail.problem ?? state.gmailProblem ?? "";
+  $("gmail-note").hidden = !note || !gmail.available;
+  $("gmail-note").textContent = note;
+}
+
+$("gmail").addEventListener("click", async (event) => {
+  const button = event.target;
+  state.gmailProblem = null;
+  button.disabled = true;
+  if (!state.gmail) button.textContent = "Waiting for Google...";
+  try {
+    await api("gmail", { running: !state.gmail });
+  } catch (failure) {
+    state.gmailProblem = failure.message;
+  } finally {
+    button.disabled = false;
+    await refresh();
+  }
+});
 $("feed").addEventListener("click", async (event) => {
   event.target.disabled = true;
   try {

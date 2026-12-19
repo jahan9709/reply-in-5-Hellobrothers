@@ -2,7 +2,7 @@
 
 The source is any function that returns the next new email, or None when there is none left.
 Today that is a set of made-up practice emails with saved results, so it costs nothing.
-A real inbox can be plugged in the same way.
+Gmail (gmail.py) is plugged in the same way, with `endless=True`: it waits for more.
 """
 import random
 from collections.abc import Callable
@@ -25,7 +25,9 @@ class PracticeEmails:
 
 
 class Feed:
-    def __init__(self, inbox: Inbox, next_email: Callable[[], Email | None], seconds: float = 8):
+    def __init__(self, inbox: Inbox, next_email: Callable[[], Email | None], seconds: float = 8, endless: bool = False):
+        self._endless = endless
+        self.problem: str | None = None  # why it stopped by itself
         self._inbox, self._next_email, self._seconds = inbox, next_email, seconds
         self._lock = Lock()
         self._stop: Event | None = None  # set while emails are arriving
@@ -37,7 +39,7 @@ class Feed:
     def start(self) -> None:
         with self._lock:
             if self._stop is None:
-                self._stop = Event()
+                self._stop, self.problem = Event(), None
                 Thread(target=self._run, args=(self._stop,), daemon=True).start()
 
     def stop(self) -> None:
@@ -51,12 +53,17 @@ class Feed:
             while not stop.is_set():
                 email = self._next_email()
                 if email is None:
+                    if self._endless:
+                        stop.wait(self._seconds)
+                        continue
                     break
                 with self._lock:  # nothing may arrive after stop() has returned
                     if stop.is_set():
                         break
                     self._inbox.add(email)
                 stop.wait(self._seconds)
+        except Exception as error:  # shown on the screen instead of stopping silently
+            self.problem = str(error)
         finally:
             with self._lock:
                 if self._stop is stop:

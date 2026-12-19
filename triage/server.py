@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from .eml import read_eml
 from .feed import Feed, PracticeEmails
+from .gmail import PREFIX, GmailEmails, GmailProblem
 from .inbox import Inbox, Refused, load_saved
 from .models import Creator, Email, Label
 from .reply import Answer
@@ -29,6 +30,8 @@ inbox = Inbox(store=ROOT / "out" / "inbox.json", seed=SEED, saved=saved)
 samples = {Email.model_validate_json(line).id for line in SEED.read_text(encoding="utf-8").splitlines()}
 practice = PracticeEmails(inbox, [row.email for id, row in saved.items() if id not in samples])
 feed = Feed(inbox, practice)
+gmail = GmailEmails(inbox, ROOT / "out", Creator(name="Mia Torres", platform="YouTube", niche="home cooking", followers=84_000))
+gmail_feed = Feed(inbox, gmail, endless=True)
 
 
 class NewEmail(BaseModel):
@@ -95,7 +98,8 @@ async def always_check_for_updates(request: Request, call_next):
 @app.get("/api/inbox")
 def get_inbox():
     signals = {code: {"title": s.title, "kind": s.kind.value} for code, s in SIGNALS.items()}
-    return {"now": time.time(), "signals": signals, "items": inbox.view(), "arriving": feed.running}
+    return {"now": time.time(), "signals": signals, "items": inbox.view(), "arriving": feed.running,
+            "gmail": {"available": gmail.available, "running": gmail_feed.running, "problem": gmail_feed.problem}}
 
 
 @app.post("/api/emails")
@@ -147,13 +151,29 @@ def approve(id: str, request: ApproveRequest):
 @app.post("/api/restart")
 def restart():
     feed.stop()
-    return inbox.restart(remove=practice.ids)
+    gmail_feed.stop()
+    from_gmail = {item["email"]["id"] for item in inbox.view() if item["email"]["id"].startswith(PREFIX)}
+    return inbox.restart(remove=practice.ids | from_gmail)
 
 
 @app.post("/api/feed")
 def switch_feed(request: FeedRequest):
     feed.start() if request.running else feed.stop()
     return {"arriving": feed.running}
+
+
+@app.post("/api/gmail")
+def switch_gmail(request: FeedRequest):
+    """The first time, this waits while the manager signs in on Google's own page."""
+    if not request.running:
+        gmail_feed.stop()
+    elif not gmail_feed.running:
+        try:
+            gmail.connect()
+        except GmailProblem as problem:
+            raise Refused(str(problem)) from None
+        gmail_feed.start()
+    return {"running": gmail_feed.running}
 
 
 @app.get("/api/scores")

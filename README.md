@@ -42,6 +42,16 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - **Check a file safely** takes the text and links out of a PDF, Word or text file in a separate process and reads them with the email. Programs, macros and scripts are flagged. Locked archives and pictures are reported as not checked, never as fine. Try it with `data/files/Nordlane_brief.pdf`.
 - Approving copies the reply. Nothing is sent. Edits that add new numbers, links or contacts need a second confirmation.
 
+## Gmail (optional)
+
+**Connect Gmail** reads new emails from a real inbox. It asks for read-only permission and only lists emails with the label `Reply in 5`. Nothing is sent, changed or deleted.
+
+1. In a Google Cloud project, switch on the Gmail API and create an OAuth client of the type "Desktop app". Add your address as a test user.
+2. Save the downloaded file as `out/gmail_client.json`. The folder `out/` is never committed. The button appears.
+3. In Gmail, make a label called `Reply in 5` and put it on the emails the assistant may read.
+
+Use a separate account with made-up emails: what is read is also sent to the AI service.
+
 ## Claude or Gemini
 
 Put `GEMINI_API_KEY` in `.env` to read new emails with Google Gemini instead of Claude. It has a free tier, but Google may use what is sent there, so use made-up emails only. If one free model is busy, the next one is tried. The rules, locks and checks are the same code for both. **All scores in EVALUATION.md are Claude's. Gemini has not been scored.**

@@ -53,3 +53,12 @@ def test_restart_removes_only_practice_emails(setup):
     box.add(Email(id="mine", from_email="a@b.example", body="hi"))
     box.add(practice())
     assert [i["email"]["id"] for i in box.restart(remove=practice.ids)] == ["mine"]
+
+
+def test_endless_source_waits_and_a_problem_is_kept_for_the_screen(setup):
+    box, _ = setup
+    answers = iter([None, None])
+    feed = Feed(box, lambda: next(answers), seconds=0, endless=True)
+    feed.start()
+    wait_for(lambda: not feed.running)  # it only ended because the source broke
+    assert feed.problem is not None
