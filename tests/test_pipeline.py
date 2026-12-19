@@ -1,0 +1,70 @@
+import pytest
+
+from triage import pipeline
+from triage.claude import ClaudeUnavailable
+from triage.extract import Extraction
+from triage.models import DealTerms, Decision, Email
+from triage.reply import VERIFY_LINES, Draft, draft_reply, find_problems
+from triage.signals import Action
+
+EMAIL = Email(id="t", from_name="Priya Shah", from_email="priya@copperpan.example", subject="Video",
+              body="We pay $2,400 for one video. Sign in at joincollabs.example to start.")
+
+
+def extraction(signals=(), **terms):
+    blank = dict.fromkeys(["brand", "compensation", "usd_per_deliverable", "deadline", "usage_rights",
+                           "exclusivity", "payment_terms"]) | {"deliverables": []}
+    return Extraction.model_validate({
+        "signals": [{"status": "present", "host": None, **s} for s in signals],
+        "sender": {"role": "brand_staff", "official_domain": None},
+        "facts": {"purpose": "collaboration", "sender_identified": True, "written_for_creator": True,
+                  "active_collaboration": False},
+        "terms": blank | terms,
+    })
+
+
+def login(host, quote="Sign in at joincollabs.example"):
+    return {"code": "account_access", "quote": quote, "host": host}
+
+
+def test_login_is_a_scam_unless_the_exact_domain_is_trusted():
+    assert pipeline.judge(EMAIL, extraction([login("joincollabs.example")]))[0].label == "scam"
+    assert pipeline.judge(EMAIL, extraction([login("creatorhub.example.evil.example")]))[0].label == "scam"
+    assert pipeline.judge(EMAIL, extraction([login(None)]))[0].label == "scam"
+    trusted = pipeline.judge(EMAIL, extraction([login("app.creatorhub.example")]))[0]
+    assert trusted.label == "deal" and trusted.locked_actions == ["sign_in"]
+
+
+def test_invented_scam_quote_goes_to_a_human_not_to_deal():
+    decision = pipeline.judge(EMAIL, extraction([login("joincollabs.example", quote="Enter your password")]))[0]
+    assert decision.label != "deal" and decision.needs_review
+
+
+def test_invented_terms_are_dropped_and_reported():
+    decision, terms, dropped = pipeline.judge(EMAIL, extraction(compensation="$9,999"))
+    assert terms.compensation is None and dropped == ["compensation"] and decision.needs_review
+
+
+def test_failed_call_is_unprocessed_not_spam(monkeypatch):
+    def fail(_):
+        raise ClaudeUnavailable("down")
+    monkeypatch.setattr(pipeline, "extract", fail)
+    result = pipeline.process(EMAIL)
+    assert result.status == "unprocessed" and result.decision is None
+
+
+def test_draft_may_not_add_facts():
+    draft = Draft(subject="Re: Video", body="We accept $3,000. See deals.example.")
+    assert len(find_problems(draft, EMAIL)) == 3
+    assert find_problems(Draft(subject="Re: Video", body="Is $2,400 for one video only?"), EMAIL) == []
+
+
+@pytest.mark.parametrize("label, locks, kind", [("scam", [], None), ("spam", [], None), ("deal", ["pay"], "verify")])
+def test_risky_email_never_reaches_the_drafting_model(label, locks, kind, monkeypatch):
+    monkeypatch.setattr("triage.reply.ask", lambda *a, **k: pytest.fail("called Claude"))
+    reply = draft_reply(EMAIL, Decision(label=label, rule="", needs_review=False, locked_actions=locks), DealTerms())
+    assert (reply.kind if reply else None) == kind
+
+
+def test_every_lock_has_a_sentence():
+    assert set(VERIFY_LINES) == {a.value for a in Action}

@@ -1,0 +1,91 @@
+"""Email in, decision and draft out.
+
+Claude finds evidence -> code proves it -> code decides -> Claude drafts -> a person approves.
+"""
+import time
+
+from pydantic import BaseModel
+
+from . import checks
+from .claude import ClaudeUnavailable
+from .evidence import is_quoted
+from .extract import Extraction, ReportedSignal, extract
+from .models import DealTerms, Decision, Email, Finding
+from .reply import Reply, draft_reply
+from .rules import decide
+
+
+class Result(BaseModel):
+    id: str
+    status: str = "ok"
+    error: str | None = None
+    decision: Decision | None = None
+    terms: DealTerms = DealTerms()
+    dropped_terms: list[str] = []
+    reply: Reply | None = None
+    seconds: float = 0
+
+
+def _code_for(signal: ReportedSignal, email: Email) -> str:
+    """Only an approved domain turns an account request or buy-first offer into a hold."""
+    if signal.code == "account_access":
+        return "account_connect" if signal.host and checks.is_trusted(signal.host) else "suspicious_login"
+    if signal.code == "pay_to_get_deal" and checks.is_trusted(email.from_email):
+        return "buy_first_platform"
+    return signal.code
+
+
+def _prove_terms(found: Extraction, source: str) -> tuple[DealTerms, list[str]]:
+    """Keep only values that are written in the email."""
+    raw = found.terms.model_dump(exclude={"usd_per_deliverable", "deliverables"})
+    kept = {k: v for k, v in raw.items() if v and is_quoted(v, source)}
+    items = [d for d in found.terms.deliverables if is_quoted(d, source)]
+    dropped = [k for k, v in raw.items() if v and k not in kept]
+    dropped += ["deliverables"] if len(items) < len(found.terms.deliverables) else []
+    return DealTerms(**kept, deliverables=items), dropped
+
+
+def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[str]]:
+    """Everything between the two Claude calls. Pure code, so it can be tested without the API."""
+    source = email.full_text()
+    terms, dropped = _prove_terms(found, source)
+
+    proven, unproven = [], []
+    for signal in found.signals:
+        finding = Finding(code=_code_for(signal, email), quote=signal.quote, status=signal.status)
+        (proven if is_quoted(signal.quote, source) else unproven).append(finding)
+
+    official = found.sender.official_domain
+    if official and not is_quoted(checks.site(official), source):
+        official = None
+    proven += checks.check_sender(email, found.sender.role == "brand_staff", official)
+    proven += checks.check_files(email)
+    proven += checks.check_pay(email.creator, found.terms.usd_per_deliverable, terms.compensation)
+
+    best: dict[str, Finding] = {}
+    for finding in sorted(proven, key=lambda f: f.status != "present"):  # "present" beats "unclear"
+        best.setdefault(finding.code, finding)
+    decision = decide(list(best.values()), unproven, found.facts, terms)
+    notes = [f"Not found in the email, so left blank: {d}" for d in dropped]
+    if checks.has_hidden_text(email):
+        notes.append("The email contains invisible characters")
+    if notes:
+        decision.needs_review = True
+        decision.review_reasons += notes
+    return decision, terms, dropped
+
+
+def process(email: Email, with_reply: bool = True) -> Result:
+    start = time.perf_counter()
+    result = Result(id=email.id)
+    try:
+        result.decision, result.terms, result.dropped_terms = judge(email, extract(email))
+    except ClaudeUnavailable as error:
+        result.status, result.error = "unprocessed", str(error)
+    if with_reply and result.decision:
+        try:
+            result.reply = draft_reply(email, result.decision, result.terms)
+        except ClaudeUnavailable as error:
+            result.error = f"No draft: {error}"
+    result.seconds = round(time.perf_counter() - start, 1)
+    return result

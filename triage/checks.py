@@ -1,0 +1,90 @@
+"""Checks that need no AI: domains, attachments, links, hidden characters and pay size.
+
+Nothing here opens a link or a file.
+"""
+import re
+
+import tldextract
+
+from .evidence import ZERO_WIDTH
+from .models import Creator, Email, Finding
+from .signals import TRUSTED_PLATFORMS
+
+_split = tldextract.TLDExtract(suffix_list_urls=())  # bundled list, no network call
+
+RISKY_FILE = re.compile(
+    r"\.(exe|scr|msi|bat|cmd|com|js|vbs|ps1|jar|lnk|dmg|pkg|iso|img|apk|hta)$", re.I)
+ARCHIVE = re.compile(r"\.(zip|rar|7z|tar|gz)$", re.I)
+PASSWORD_GIVEN = re.compile(r"\b(password|passcode|pw)\b\s*(is|:|=|-)", re.I)
+HOST = re.compile(r"(?:https?://|www\.|@|\b)((?:[a-z0-9-]+\.)+[a-z]{2,})\b", re.I)
+
+MAX_PER_1000_FOLLOWERS = 200
+MIN_UNUSUAL_PAY = 2500
+
+
+def site(address: str) -> str:
+    """The part of a host that someone has to register: skims.partner.app -> partner.app."""
+    host = re.sub(r"^https?://", "", address.strip().lower()).split("/")[0].split("@")[-1]
+    parts = _split(host)
+    return f"{parts.domain}.{parts.suffix}" if parts.suffix else ".".join(host.split(".")[-2:])
+
+
+def is_trusted(address: str) -> bool:
+    return site(address) in TRUSTED_PLATFORMS
+
+
+def _edits(a: str, b: str) -> int:
+    row = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        previous, row[0] = row[0], i
+        for j, cb in enumerate(b, 1):
+            previous, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, previous + (ca != cb))
+    return row[-1]
+
+
+def imitates(domain: str, official: str) -> bool:
+    """One or two characters away from the real name, including an added hyphen."""
+    a, b = domain.split(".")[0], official.split(".")[0]
+    if a == b:
+        return False
+    return a.replace("-", "") == b.replace("-", "") or (len(b) >= 5 and _edits(a, b) <= (1 if len(b) < 9 else 2))
+
+
+def check_sender(email: Email, claims_staff: bool, official_domain: str | None) -> list[Finding]:
+    """Compare the sender with the official domain the email itself mentions."""
+    if not official_domain:
+        return []
+    sender, official = site(email.from_email), site(official_domain)
+    if sender == official or sender in TRUSTED_PLATFORMS:
+        return []
+    if imitates(sender, official):
+        return [Finding(code="typo_domain", quote=email.from_email, source="code")]
+    if claims_staff:
+        return [Finding(code="sender_mismatch", quote=email.from_email, source="code")]
+    return []
+
+
+def check_files(email: Email) -> list[Finding]:
+    text = f"{email.earlier}\n{email.body}"
+    found = [name for name in email.attachments if RISKY_FILE.search(name)]
+    if PASSWORD_GIVEN.search(text):
+        found += [name for name in email.attachments if ARCHIVE.search(name)]
+    return [Finding(code="dangerous_file", quote=name, source="code") for name in dict.fromkeys(found)]
+
+
+def check_pay(creator: Creator, usd_per_deliverable: float | None, quote: str | None) -> list[Finding]:
+    """High for the creator's size AND high in absolute terms, so small creators are not flagged."""
+    if not (creator.followers and usd_per_deliverable and quote):
+        return []
+    per_thousand = usd_per_deliverable / (creator.followers / 1000)
+    if per_thousand > MAX_PER_1000_FOLLOWERS and usd_per_deliverable > MIN_UNUSUAL_PAY:
+        return [Finding(code="unusual_pay", quote=quote, source="code")]
+    return []
+
+
+def has_hidden_text(email: Email) -> bool:
+    return bool(ZERO_WIDTH.search(email.full_text()))
+
+
+def hosts(text: str) -> set[str]:
+    return {site(h) for h in HOST.findall(text)}

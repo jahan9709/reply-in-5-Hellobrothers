@@ -1,0 +1,18 @@
+# How AI was used
+
+| Tool | Role |
+| --- | --- |
+| Claude Code (Opus 5.5) | Research, planning, and writing the code, tests and docs with me |
+| Claude API (Opus 5.5) | Inside the app: finds signals and terms with quotes, drafts replies |
+| Adaption | Generates synthetic emails for testing (in progress) |
+
+## My decisions
+
+- Chose the "Reply in 5 minutes" track.
+- Asked for rules that are fixed and tested against many scenarios, because a wrong label is costly.
+- Asked to think like a scammer first. That led to locking risky actions even when the label says "deal".
+- Focused the test emails on brand collaborations instead of general phishing.
+
+## Reused code
+
+None. Libraries are listed in `requirements.txt`.
