@@ -11,14 +11,14 @@ EMAIL = Email(id="t", from_name="Priya Shah", from_email="priya@copperpan.exampl
               body="We pay $2,400 for one video. Sign in at joincollabs.example to start.")
 
 
-def extraction(signals=(), **terms):
+def extraction(signals=(), we_replied=False, **terms):
     blank = dict.fromkeys(["brand", "compensation", "usd_per_deliverable", "deadline", "usage_rights",
                            "exclusivity", "payment_terms"]) | {"deliverables": []}
     return Extraction.model_validate({
         "signals": [{"status": "present", "host": None, **s} for s in signals],
         "sender": {"role": "brand_staff", "official_domain": None},
         "facts": {"purpose": "collaboration", "sender_identified": True, "written_for_creator": True,
-                  "active_collaboration": False},
+                  "active_collaboration": False, "we_replied_before": we_replied},
         "terms": blank | terms,
     })
 
@@ -33,6 +33,19 @@ def test_login_is_a_scam_unless_the_exact_domain_is_trusted():
     assert pipeline.judge(EMAIL, extraction([login(None)]))[0].label == "scam"
     trusted = pipeline.judge(EMAIL, extraction([login("app.creatorhub.example")]))[0]
     assert trusted.label == "deal" and trusted.locked_actions == ["sign_in"]
+
+
+@pytest.mark.parametrize("earlier, we_replied, label", [
+    ("", False, "scam"),
+    ("", True, "scam"),  # "following up on our chat" with no chat in the inbox
+    ("Marc: Hello?", False, "scam"),
+    ("Marc: Free in May?\nSofia: Yes", True, "deal"),
+])
+def test_asking_for_id_needs_a_real_conversation(earlier, we_replied, label):
+    email = EMAIL.model_copy(update={"earlier": earlier, "body": "Send a copy of your passport."})
+    signal = {"code": "early_bank_or_id", "quote": "Send a copy of your passport"}
+    decision = pipeline.judge(email, extraction([signal], we_replied))[0]
+    assert decision.label == label and decision.locked_actions == ["share_bank_or_id"]
 
 
 def test_invented_scam_quote_goes_to_a_human_not_to_deal():

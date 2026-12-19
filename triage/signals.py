@@ -59,6 +59,8 @@ SIGNALS: dict[str, Signal] = {
     # Hold
     "account_connect": Signal(Kind.HOLD, "Trusted platform asks to connect an account", locks=Action.SIGN_IN),
     "payout_details": Signal(Kind.HOLD, "Asks for payout details after agreement", locks=Action.SHARE_DETAILS),
+    "details_in_conversation": Signal(
+        Kind.HOLD, "Asks for bank or ID details before a contract", locks=Action.SHARE_DETAILS),
     "payment_change": Signal(Kind.HOLD, "Bank or payment details changed", locks=Action.CHANGE_PAYOUT),
     "buy_first_platform": Signal(Kind.HOLD, "Official buy-first reimbursement", locks=Action.PAY),
     "unread_content": Signal(Kind.HOLD, "Key details are only in a file, image or link", locks=Action.OPEN_FILE),

@@ -26,12 +26,14 @@ class Result(BaseModel):
     seconds: float = 0
 
 
-def _code_for(signal: ReportedSignal, email: Email) -> str:
-    """Only an approved domain turns an account request or buy-first offer into a hold."""
+def _code_for(signal: ReportedSignal, email: Email, we_replied: bool) -> str:
+    """Some requests are a scam from a stranger but only need a check in the right context."""
     if signal.code == "account_access":
         return "account_connect" if signal.host and checks.is_trusted(signal.host) else "suspicious_login"
     if signal.code == "pay_to_get_deal" and checks.is_trusted(email.from_email):
         return "buy_first_platform"
+    if signal.code == "early_bank_or_id" and email.earlier and we_replied:
+        return "details_in_conversation"  # a real conversation: lock it and ask, do not discard it
     return signal.code
 
 
@@ -52,7 +54,7 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
 
     proven, unproven = [], []
     for signal in found.signals:
-        finding = Finding(code=_code_for(signal, email), quote=signal.quote, status=signal.status)
+        finding = Finding(code=_code_for(signal, email, found.facts.we_replied_before), quote=signal.quote, status=signal.status)
         (proven if is_quoted(signal.quote, source) else unproven).append(finding)
 
     official = found.sender.official_domain

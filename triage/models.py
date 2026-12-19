@@ -63,6 +63,7 @@ class Facts(BaseModel):
     sender_identified: bool
     written_for_creator: bool
     active_collaboration: bool
+    we_replied_before: bool
 
 
 class Decision(BaseModel):

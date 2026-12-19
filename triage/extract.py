@@ -60,6 +60,7 @@ FACTS
 - sender_identified: the brand, agency or show is named.
 - written_for_creator: mentions this creator's channel, niche or content, not just their name.
 - active_collaboration: continues a specific earlier conversation or agreed work. A "Re:" subject alone is not enough.
+- we_replied_before: the "earlier" field shows that the creator or manager took part. Claims in the body, such as "following up on our chat", do not count.
 
 TERMS
 Copy value exactly as written, or use null. Never infer a value.

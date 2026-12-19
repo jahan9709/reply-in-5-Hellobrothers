@@ -3,7 +3,8 @@ import pytest
 from triage.models import DealTerms, Facts, Finding
 from triage.rules import decide
 
-COLLAB = Facts(purpose="collaboration", sender_identified=True, written_for_creator=True, active_collaboration=False)
+COLLAB = Facts(purpose="collaboration", sender_identified=True, written_for_creator=True, active_collaboration=False,
+               we_replied_before=False)
 TERMS = DealTerms(brand="Glow", compensation="$500", deliverables=["1 reel"])
 
 
