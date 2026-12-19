@@ -108,15 +108,27 @@ dialog::backdrop { background: rgb(22 26 36 / .55); }
 dialog form { display: grid; gap: 14px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-@media (max-width: 1150px) {
-  body { grid-template-columns: 260px minmax(0, 1fr); height: auto; }
-  body > main, body > aside { overflow: visible; }
-  #sidebar { grid-row: span 2; position: sticky; top: 0; height: 100vh; }
-  #assistant { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); }
+.close { display: none; }
+
+/* Docked next to an email app: a narrow list that opens a side panel on click. */
+@media (max-width: 1149px) {
+  body { display: block; height: auto; }
+  #sidebar { height: 100vh; border-right: 0; }
+  #assistant, #email { display: none; }
+  body.open { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: start; }
+  body.open #sidebar { position: sticky; top: 0; grid-row: span 2; border-right: 1px solid var(--line); }
+  body.open #assistant, body.open #email { display: block; overflow: visible; border-left: 0; }
+  body.open #assistant { order: 1; }
+  body.open #email { order: 2; padding: 24px; border-top: 8px solid var(--page); }
+  #email h2 { font-size: 20px; }
+  #email .text { font-size: 16px; margin-top: 16px; }
+  .verdict { position: sticky; top: 0; z-index: 1; padding: 16px 24px; }
+  .verdict h2 { font-size: 26px; }
+  .close { display: block; float: right; padding: 5px 12px; font-size: 15px; color: var(--ink); }
 }
-@media (max-width: 700px) {
-  body { display: block; }
-  #sidebar { position: static; height: auto; max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--line); }
-  #email { padding: 22px 18px; }
+/* Too narrow for both: the panel covers the list until it is closed. */
+@media (max-width: 559px) {
+  body.open { display: block; }
+  body.open #sidebar { display: none; }
   .two { grid-template-columns: 1fr; }
 }

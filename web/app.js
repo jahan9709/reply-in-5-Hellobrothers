@@ -27,6 +27,7 @@ const TERMS = {
 
 const state = { items: [], signals: {}, selected: null, offset: 0, edits: {}, shown: "" };
 const $ = (id) => document.getElementById(id);
+const small = matchMedia("(max-width: 1149px)");  // docked next to an email app: list first, details on click
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -247,7 +248,9 @@ function renderAssistant(item) {
   const decision = item.result?.decision;
   const deal = item.label === "deal" || group === "done";
   $("assistant").replaceChildren(...[
-    el("div", { class: `verdict ${group === "ready" ? "deal" : group}` }, el("h2", {}, VERDICT[group]), el("p", {}, explain(item, group))),
+    el("div", { class: `verdict ${group === "ready" ? "deal" : group}` },
+      el("button", { class: "close", onclick: () => select(null) }, "Close"),
+      el("h2", {}, VERDICT[group]), el("p", {}, explain(item, group))),
     decision && !item.approved_at && renderWhy(decision),
     decision && deal && renderLocks(item),
     decision && deal && renderReply(item),
@@ -273,9 +276,10 @@ async function act(button, error, action, onDone, onFail) {
 }
 
 function select(id) {
-  state.selected = id;
+  state.selected = small.matches && state.selected === id ? null : id;
   render();
   showSelected();
+  if (small.matches) scrollTo(0, 0);
   $("email").scrollTop = $("assistant").scrollTop = 0;
 }
 
@@ -284,6 +288,7 @@ const showSelected = () => document.querySelector('.mail[aria-current="true"]')?
 function render() {
   renderList();
   const item = state.items.find((i) => i.email.id === state.selected);
+  document.body.classList.toggle("open", Boolean(item));
   if (!item) return;
   renderEmail(item);
   renderAssistant(item);
@@ -298,7 +303,7 @@ async function refresh(force = false) {
   const before = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
   state.shown = text;
   state.items = data.items.toSorted((a, b) => a.received_at - b.received_at);
-  if (!state.items.some((i) => i.email.id === state.selected)) {
+  if (!small.matches && !state.items.some((i) => i.email.id === state.selected)) {
     const order = GROUPS.map(([key]) => key);
     state.selected = state.items.toSorted((a, b) => order.indexOf(groupOf(a)) - order.indexOf(groupOf(b)))[0]?.email.id;
   }
@@ -329,6 +334,7 @@ $("restart").addEventListener("click", async (event) => {
   try { await api("restart", {}); state.edits = {}; await refresh(true); } finally { event.target.disabled = false; }
 });
 
+small.addEventListener("change", () => refresh(true));
 await refresh(true);
 setInterval(tick, 1000);
 setInterval(() => refresh().catch(() => {}), 1500);

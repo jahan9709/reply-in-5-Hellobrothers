@@ -53,6 +53,13 @@ def missing(_: Request, __: KeyError):
     return JSONResponse({"detail": "No such email"}, status_code=404)
 
 
+@app.middleware("http")
+async def always_check_for_updates(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/api/inbox")
 def get_inbox():
     signals = {code: {"title": s.title, "kind": s.kind.value} for code, s in SIGNALS.items()}

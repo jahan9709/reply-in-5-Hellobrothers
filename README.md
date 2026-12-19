@@ -31,6 +31,7 @@ To run a file from the command line instead: `python -m triage data/samples.json
 ## The manager screen
 
 - **Green** is ready to reply, **orange** needs a check first, **red** is a scam, **gray** is spam.
+- In a narrow window it is just a small list, made to sit next to an email app. Click an email and a side panel opens with the reasons and the reply.
 - Every decision shows the sentence that caused it. Click it to find it in the email.
 - Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
 - Approving copies the reply. Nothing is sent. Edits that add new numbers, links or contacts need a second confirmation.
