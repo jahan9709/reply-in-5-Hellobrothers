@@ -270,7 +270,7 @@ function explain(item, group) {
   if (group === "spam") return `No reply needed.${when}`;
   if (group === "check") return (item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.") + when;
   if (when) return `Saved result from an earlier run. ${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
-  return `Read by ${item.result.read_by}. The reply was ready in ${Math.round(seconds)} seconds.`;
+  return `${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
 }
 
 function renderWhy(decision) {
@@ -315,10 +315,21 @@ function renderTerms(terms) {
 function renderReply(item) {
   const id = item.email.id;
   if (item.approved_at) return el("section", {}, el("h3", {}, "Approved reply"), el("p", { class: "lock done", style: "white-space: pre-wrap" }, item.approved_text));
-  const reply = item.result.reply;
-  if (!reply) return item.result.error ? el("section", {}, el("p", { class: "error" }, "The reply could not be written. Write your own.")) : null;
-
   const error = el("p", { class: "error", role: "alert" });
+  const answer = (value) => (event) =>
+    act(event.target, error, () => api(`emails/${id}/answer`, { answer: value }), () => delete state.edits[id]);
+  const reply = item.reply;
+  if (!reply && item.answer) return el("section", {}, el("h3", {}, "Your reply"), el("p", { role: "status" }, "Writing the reply..."),
+    error, el("div", { class: "buttons", style: "margin-top: 10px" }, el("button", { onclick: answer(null) }, "Change answer")));
+  if (!reply) return el("section", {},
+    el("h3", {}, "Do you want this deal?"),
+    el("div", { class: "answers" },
+      el("button", { class: "main-button", onclick: answer("yes") }, "Yes"),
+      el("button", { onclick: answer("no") }, "No")),
+    error, el("p", { class: "quiet" }, item.open_locks.length
+      ? "Yes writes a safe reply while you check. No writes a polite no."
+      : "Yes writes a reply that moves it forward. No writes a polite no."));
+
   const draft = el("textarea", { id: "draft", value: state.edits[id] ?? reply.body, oninput: (e) => {
     state.edits[id] = e.target.value;
     error.textContent = "";
@@ -334,8 +345,8 @@ function renderReply(item) {
     }, null,
     () => { confirmed = true; button.textContent = "It's correct, approve"; }) }, "Approve and copy");
   return el("section", {},
-    el("h3", {}, el("label", { htmlFor: "draft" }, { verify: "Safe reply while you check", basic: "Basic reply, written without AI" }[reply.kind] ?? "Your reply")),
-    draft, error, el("div", { class: "buttons" }, button, el("span", { class: "quiet" }, "Nothing is sent for you.")));
+    el("h3", {}, el("label", { htmlFor: "draft" }, { verify: "Safe reply while you check", basic: "Basic reply, written without AI", decline: "Polite no" }[reply.kind] ?? "Your reply")),
+    draft, error, el("div", { class: "buttons" }, button, el("button", { onclick: answer(null) }, "Change answer"), el("span", { class: "quiet" }, "Nothing is sent for you.")));
 }
 
 function renderCorrection(item) {

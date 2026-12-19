@@ -11,7 +11,7 @@ EMAIL = Email(id="a", from_email="priya@copperpan.example", subject="Video", bod
 
 @pytest.fixture
 def box(tmp_path, monkeypatch):
-    def process(email):
+    def process(email, with_reply=True):
         return Result(id=email.id, terms=DealTerms(compensation="$2,400"),
                       decision=Decision(label="deal", rule="5", needs_review=True, locked_actions=["pay"]),
                       reply=Reply(kind="verify", subject="Re: Video", body="We'll check first."))
@@ -35,11 +35,28 @@ def test_contact_from_the_email_does_not_unlock(box):
 
 
 def test_verified_contact_unlocks_and_writes_the_real_reply(box):
+    assert box.answer("a", "yes")["reply"]["kind"] == "verify"
     item = box.verify("a", "pay", "Dana at reception", "+00 1234 5678")
-    assert item["open_locks"] == [] and item["result"]["reply"]["kind"] == "draft"
+    assert item["open_locks"] == [] and item["reply"]["kind"] == "draft"
+
+
+def test_nothing_is_written_until_the_manager_answers(box):
+    assert box.view()[0]["reply"] is None
+    with pytest.raises(Refused):
+        box.approve("a", "Hello", checked=True)
+    no = box.answer("a", "no")["reply"]
+    assert no["kind"] == "decline" and "pass on this one" in no["body"]
+    assert box.answer("a", None)["reply"] is None
+
+
+def test_scam_gets_no_answer(box):
+    box.correct("a", "scam")
+    with pytest.raises(Refused):
+        box.answer("a", "yes")
 
 
 def test_approval_rechecks_the_managers_edits(box):
+    box.answer("a", "yes")
     with pytest.raises(Refused, match="Number not in the email: 9000"):
         box.approve("a", "How about $9,000?", checked=False)
     assert box.approve("a", "How about $9,000?", checked=True)["approved_text"] == "How about $9,000?"
@@ -57,9 +74,10 @@ def test_state_survives_a_restart_of_the_app(box):
 
 
 def test_restarting_the_demo_clears_decisions(box):
+    box.answer("a", "yes")
     box.verify("a", "pay", "Dana", "+00 1234 5678")
     item = box.restart()[0]
-    assert item["open_locks"] == ["pay"] and item["result"]["reply"]["kind"] == "verify"
+    assert item["open_locks"] == ["pay"] and item["answer"] is None and item["reply"] is None
 
 
 def test_checking_a_file_reads_the_email_again_and_restart_undoes_it(box, monkeypatch):

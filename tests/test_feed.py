@@ -18,7 +18,7 @@ def wait_for(check):
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
-    monkeypatch.setattr(module, "process", lambda email: Result(
+    monkeypatch.setattr(module, "process", lambda email, with_reply=True: Result(
         id=email.id, terms=DealTerms(), decision=Decision(label="spam", rule="3")))
     emails = [Email(id=f"p{n}", from_email="a@b.example", body="hi") for n in range(3)]
     box = Inbox(tmp_path / "inbox.json")

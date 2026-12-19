@@ -4,7 +4,7 @@ from triage import pipeline
 from triage.ai import AIUnavailable
 from triage.extract import Extraction
 from triage.models import DealTerms, Decision, Email
-from triage.reply import VERIFY_LINES, Draft, draft_reply, find_problems
+from triage.reply import VERIFY_LINES, Draft, _signed, draft_reply, find_problems
 from triage.signals import Action
 
 EMAIL = Email(id="t", from_name="Priya Shah", from_email="priya@copperpan.example", subject="Video",
@@ -103,3 +103,9 @@ def test_an_unclear_seller_is_still_spam():
     found = extraction(compensation="$2,400")
     found.facts.sender_identified, found.facts.purpose = False, "selling_to_creator"
     assert pipeline.judge(EMAIL, found)[0].label == "spam"
+
+
+@pytest.mark.parametrize("body", ["Hi. Let's talk. Best, Alex", "Hi. Let's talk.\n\nKind regards,\nAlex Smith",
+                                  "Hi. Let's talk.", "Hi. Let's talk.\n\nBest,\n[Manager name]"])
+def test_the_ai_cannot_invent_who_signs(body):
+    assert _signed(body) == "Hi. Let's talk.\n\nBest,\n[Manager name]"

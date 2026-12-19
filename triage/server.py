@@ -7,6 +7,7 @@ import binascii
 import time
 import uuid
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -58,6 +59,10 @@ class VerifyRequest(BaseModel):
 
 class LabelRequest(BaseModel):
     label: Label
+
+
+class AnswerRequest(BaseModel):
+    answer: Literal["yes", "no"] | None
 
 
 class FeedRequest(BaseModel):
@@ -126,6 +131,11 @@ def verify(id: str, request: VerifyRequest):
 @app.post("/api/emails/{id}/label")
 def correct_label(id: str, request: LabelRequest):
     return inbox.correct(id, request.label)
+
+
+@app.post("/api/emails/{id}/answer")
+def answer(id: str, request: AnswerRequest):
+    return inbox.answer(id, request.answer)
 
 
 @app.post("/api/emails/{id}/approve")
