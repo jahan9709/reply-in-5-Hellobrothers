@@ -47,6 +47,10 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 #list { flex: 1; }
 #list h2 { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 18px 20px 8px; display: flex; align-items: center; gap: 8px; }
 #list h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.fold { flex: 1; display: flex; justify-content: space-between; padding: 2px 0; border: 0; border-radius: 4px; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; }
+.fold::after { content: "Hide"; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.fold[aria-expanded="false"]::after { content: "Show"; }
+.fold:hover::after { color: var(--ink); text-decoration: underline; }
 #list h2.ready, #list h2.done { color: var(--deal); }
 #list h2.check { color: var(--check); }
 #list h2.scam { color: var(--scam); }

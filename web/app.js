@@ -26,7 +26,8 @@ const TERMS = {
   usage_rights: "Usage rights", exclusivity: "Exclusivity", payment_terms: "Paid when",
 };
 
-const state = { items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, shown: "" };
+const FOLDABLE = ["scam", "spam"];
+const state = { folded: new Set(JSON.parse(localStorage.getItem("folded") ?? "[]")), items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, shown: "" };
 const $ = (id) => document.getElementById(id);
 const small = matchMedia("(max-width: 1149px)");  // docked next to an email app: list first, details on click
 
@@ -119,11 +120,24 @@ function summaryOf(item, group) {
   return lines;
 }
 
+// Scams and spam need no answer, so they can be folded away. The browser remembers it.
+function groupTitle(key, text) {
+  if (!FOLDABLE.includes(key)) return el("h2", { class: key }, text);
+  return el("h2", { class: key }, el("button", {
+    class: "fold", id: `fold-${key}`, "aria-expanded": String(!state.folded.has(key)), onclick: () => {
+      if (!state.folded.delete(key)) state.folded.add(key);
+      localStorage.setItem("folded", JSON.stringify([...state.folded]));
+      renderList();
+      $(`fold-${key}`).focus();
+    },
+  }, text));
+}
+
 function renderList() {
   const groups = Object.groupBy(state.items, groupOf);
   const nodes = GROUPS.filter(([key]) => groups[key]).map(([key, title]) => [
-    el("h2", { class: key }, `${title} (${groups[key].length})`),
-    groups[key].map((item) => el("button", {
+    groupTitle(key, `${title} (${groups[key].length})`),
+    state.folded.has(key) ? [] : groups[key].map((item) => el("button", {
       class: `mail ${key}`, "aria-current": String(item.email.id === state.selected), onclick: () => select(item.email.id),
     },
       el("strong", {}, nameOf(item, key)),
