@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .eml import read_eml
+from .feed import Feed, PracticeEmails
 from .inbox import Inbox, Refused
 from .models import Creator, Email, Label
 from .signals import SIGNALS
@@ -21,6 +22,9 @@ from .signals import SIGNALS
 ROOT = Path(__file__).resolve().parent.parent
 app = FastAPI(title="Reply in 5")
 inbox = Inbox(store=ROOT / "out" / "inbox.json", seed=ROOT / "data" / "samples.jsonl")
+practice = PracticeEmails(inbox, [ROOT / "data" / f"{name}.jsonl" for name in
+                                  ("test_deal", "test_scam", "test_spam", "test_spam_2")])
+feed = Feed(inbox, practice)
 
 
 class NewEmail(BaseModel):
@@ -51,6 +55,10 @@ class LabelRequest(BaseModel):
     label: Label
 
 
+class FeedRequest(BaseModel):
+    running: bool
+
+
 class ApproveRequest(BaseModel):
     text: str = Field(max_length=20_000)
     checked: bool = False
@@ -76,7 +84,7 @@ async def always_check_for_updates(request: Request, call_next):
 @app.get("/api/inbox")
 def get_inbox():
     signals = {code: {"title": s.title, "kind": s.kind.value} for code, s in SIGNALS.items()}
-    return {"now": time.time(), "signals": signals, "items": inbox.view()}
+    return {"now": time.time(), "signals": signals, "items": inbox.view(), "arriving": feed.running}
 
 
 @app.post("/api/emails")
@@ -122,7 +130,14 @@ def approve(id: str, request: ApproveRequest):
 
 @app.post("/api/restart")
 def restart():
-    return inbox.restart()
+    feed.stop()
+    return inbox.restart(remove=practice.ids)
+
+
+@app.post("/api/feed")
+def switch_feed(request: FeedRequest):
+    feed.start() if request.running else feed.stop()
+    return {"arriving": feed.running}
 
 
 @app.get("/")

@@ -65,6 +65,9 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .mail .clock.late { color: var(--scam); font-weight: 700; }
 .sidebar-actions { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 14px 20px; background: var(--page); border-top: 1px solid var(--line); }
 
+#feed-note { margin: -2px 0 2px; font-size: 13px; text-align: center; }
+.arriving #feed-note::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--scam); }
+
 /* Email */
 #email { padding: 30px 40px 48px; }
 #email h2 { font-size: 34px; line-height: 1.15; letter-spacing: -.04em; font-weight: 600; overflow-wrap: anywhere; }

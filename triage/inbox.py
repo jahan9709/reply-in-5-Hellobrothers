@@ -140,9 +140,10 @@ class Inbox:
             self._save()
             return item.view()
 
-    def restart(self) -> list[dict]:
-        """Start the demo over: no approvals, no checked files, the clock at zero."""
+    def restart(self, remove: set[str] = frozenset()) -> list[dict]:
+        """Start the demo over: no approvals, no checked files, the clock at zero, `remove` taken out."""
         with self._lock:
+            self._items = {id: item for id, item in self._items.items() if id not in remove}
             changed = [i for i in self._items.values() if i.verifications or i.corrected_label]
             for item in self._items.values():
                 item.received_at = time.time()
@@ -167,9 +168,12 @@ class Inbox:
         return item
 
     def _process(self, id: str) -> None:
-        result = process(self._items[id].email)
+        item = self._items.get(id)
+        if item is None:  # removed while waiting its turn
+            return
+        result = process(item.email)
         with self._lock:
-            self._items[id].result = result
+            item.result = result
             self._save()
 
     def _redraft(self, item: Item) -> None:

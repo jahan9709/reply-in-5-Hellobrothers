@@ -355,6 +355,7 @@ async function refresh(force = false) {
   const data = await api("inbox");
   state.offset = data.now - Date.now() / 1000;
   state.signals = data.signals;
+  showFeed(data.arriving);
   const text = JSON.stringify(data.items);
   if (!force && text === state.shown) return;  // keep what the manager is typing
   const before = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
@@ -368,6 +369,23 @@ async function refresh(force = false) {
   if (force || before !== after) render(); else renderList();
 }
 
+// Practice emails keep arriving until Stop is pressed.
+function showFeed(arriving) {
+  state.arriving = arriving;
+  $("feed").textContent = arriving ? "Stop" : "Start";
+  $("feed-note").textContent = arriving ? "Practice emails are arriving" : "Practice emails are paused";
+  document.body.classList.toggle("arriving", arriving);
+}
+
+$("feed").addEventListener("click", async (event) => {
+  event.target.disabled = true;
+  try {
+    showFeed((await api("feed", { running: !state.arriving })).arriving);
+    await refresh();
+  } catch (failure) {
+    $("feed-note").textContent = failure.message;
+  } finally { event.target.disabled = false; }
+});
 $("add").addEventListener("click", () => $("add-dialog").showModal());
 $("add-dialog").querySelector("[data-close]").addEventListener("click", () => $("add-dialog").close());
 $("add-dialog").querySelector("form").addEventListener("submit", (event) => {
