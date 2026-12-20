@@ -83,3 +83,13 @@ def test_missing_key_is_unavailable_not_a_crash(monkeypatch):
 def test_every_saved_email_has_a_result():
     rows = load_saved(ROOT / "data" / "saved_results.jsonl")
     assert len(rows) == 112 and all(row.result.decision for row in rows.values())
+
+
+def test_online_demo_is_up_to_date_and_has_no_key_or_gmail(tmp_path):
+    from triage.demo import build
+
+    build(tmp_path)
+    for name in ("app.js", "demo.js", "style.css", "index.html", "data.json"):
+        made, published = (tmp_path / name).read_text(encoding="utf-8"), (ROOT / "docs" / name).read_text(encoding="utf-8")
+        assert made == published, f"run python -m triage.demo ({name})"
+        assert "@gmail.com" not in made and "AIza" not in made and "sk-ant" not in made

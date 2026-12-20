@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reply in 5, online demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..600&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="sidebar" aria-label="Inbox">
+    <h1>Reply in <i>5</i></h1>
+    <div id="list"></div>
+    <div class="sidebar-actions">
+      <div class="pair">
+        <button id="feed" class="main-button">Start</button>
+        <button id="gmail" hidden>Connect Gmail</button>
+      </div>
+      <p id="feed-note" class="quiet" role="status"></p>
+      <p id="gmail-note" class="quiet" role="status" hidden></p>
+      <button id="add">Add an email</button>
+      <button id="restart" hidden>Start over</button>
+    </div>
+  </nav>
+  <main id="email" aria-label="Email"></main>
+  <aside id="assistant" aria-label="Assistant"></aside>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form>
+      <h2 id="add-title">Add an email</h2>
+      <p class="quiet">Use made-up or public text only. It is sent to an AI service (Claude or Gemini).</p>
+      <div class="two">
+        <label>Creator <input name="creator" required value="Mia Torres"></label>
+        <label>Followers <input name="followers" type="number" min="0" value="84000"></label>
+        <label>Platform <input name="platform" value="YouTube"></label>
+        <label>Niche <input name="niche" value="home cooking"></label>
+      </div>
+      <label>Original email file (.eml), checks the most
+        <input name="original" type="file" accept=".eml,message/rfc822"></label>
+      <fieldset id="typed">
+        <legend>Or type it in</legend>
+        <div class="two">
+          <label>Sender name <input name="from_name"></label>
+          <label>Sender email <input name="from_email" type="email" required></label>
+        </div>
+        <label>Subject <input name="subject"></label>
+        <label>Email text <textarea name="body" rows="6" required></textarea></label>
+      </fieldset>
+      <label>Earlier messages with this sender, if any
+        <textarea name="earlier" rows="3" placeholder="Mia: My rate is $1,500.&#10;Dana: Thanks, let me check."></textarea></label>
+      <p class="error" role="alert"></p>
+      <div class="buttons">
+        <button class="main-button">Read this email</button>
+        <button type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="demo.js"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

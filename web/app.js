@@ -44,6 +44,7 @@ function el(tag, props = {}, ...children) {
 }
 
 async function api(path, body) {
+  if (window.demoBackend) return window.demoBackend(path, body);  // the online demo has no server
   const options = body === undefined ? {} : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   };
@@ -241,7 +242,11 @@ function renderFiles(item, findings) {
       await api(`emails/${email.id}/files`, { name: file.name, data: await base64(file) });
     });
   } });
-  const button = el("button", { onclick: () => input.click() }, "Check a file safely");
+  const demo = window.demoBackend;
+  const button = demo
+    ? el("button", { onclick: () => act(button, error, () => api(`emails/${email.id}/files`, {})) }, "Check the attached file")
+    : el("button", { onclick: () => input.click() }, "Check a file safely");
+  if (demo && !email.attachments.length) return null;
   const read = Object.fromEntries(email.files.map((f) => [f.name, f]));
   const rows = email.attachments.map((name) => {
     const file = read[name];
@@ -254,7 +259,7 @@ function renderFiles(item, findings) {
       file?.text ? el("details", {}, el("summary", {}, "Text inside"), el("p", { class: "text" }, ...marked(file.text, findings))) : null);
   });
   return el("section", { class: "files" }, el("h3", {}, "Files"), rows, error,
-    el("div", { class: "buttons" }, input, item.approved_at || !item.result ? null : button,
+    el("div", { class: "buttons" }, input, item.approved_at || !item.result || (demo && !demo.sampleFile(email)) ? null : button,
       el("span", { class: "quiet" }, "The file is not run. Only its text is read.")));
 }
 

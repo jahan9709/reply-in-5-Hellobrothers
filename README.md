@@ -3,6 +3,8 @@
 An assistant for talent managers: it sorts brand emails, pulls out the deal terms and drafts a reply for a person to approve.
 Built for OVO Hack 48, track "Reply in 5 minutes".
 
+**Try it online:** https://jahan9709.github.io/reply-in-5-Hellobrothers/ (made-up emails with saved results, no AI and no sign-in)
+
 **Status:** work in progress. In test 4, 93 of 100 unseen synthetic emails were labelled correctly, and all 7 mistakes were marked for a person to check. Two rules changed after that test and are not scored yet. See [EVALUATION.md](EVALUATION.md).
 
 ## How it works
@@ -50,6 +52,10 @@ To run a file from the command line instead: `python -m triage data/samples.json
 3. In Gmail, make a label called `Reply in 5` and put it on the emails the assistant may read.
 
 Use a separate account with made-up emails: what is read is also sent to the AI service.
+
+## The online demo
+
+`docs/` is the same screen without a server. `python -m triage.demo` builds it: the real code works out every decision and reply in advance from the saved results. It cannot read new emails or connect to Gmail.
 
 ## Claude or Gemini
 
