@@ -136,7 +136,8 @@ function summaryOf(item, group) {
   else if (item.approved_at) lines.push(["You", ANSWERS[item.answer] ?? "Replied"]);
   else if (deadline) lines.push(["Due", deadline]);
   if (!item.approved_at && item.email.continues_deal) lines.push(["Reply", "they answered your last message"]);
-  else if (!item.approved_at && pastWith(item).some(saidNo)) lines.push(["Before", "you said no to this sender"]);
+  else if (!item.approved_at && item.email.history.length) lines.push(["Conversation", `${item.email.history.length + 1} emails from them`]);
+  if (!item.approved_at && !item.email.continues_deal && pastWith(item).some(saidNo)) lines.push(["Before", "you said no to this sender"]);
   return lines;
 }
 
@@ -154,8 +155,13 @@ function groupTitle(key, text) {
   }, text));
 }
 
+// An unanswered email is shown inside the next one from the same sender, not as a second row.
+const isInsideNewer = (item) => !item.approved_at && !item.remind_at && state.items.some((newer) => newer !== item
+  && newer.received_at > item.received_at && newer.email.from_email.toLowerCase() === item.email.from_email.toLowerCase()
+  && newer.email.history.some((m) => !m.ours && m.text === item.email.body));
+
 function renderList() {
-  const groups = Object.groupBy(state.items, groupOf);
+  const groups = Object.groupBy(state.items.filter((item) => !isInsideNewer(item)), groupOf);
   const nodes = GROUPS.filter(([key]) => groups[key]).map(([key, title]) => [
     groupTitle(key, `${title} (${groups[key].length})`),
     state.folded.has(key) ? [] : groups[key].map((item) => el("button", {

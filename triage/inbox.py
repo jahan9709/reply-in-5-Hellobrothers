@@ -108,17 +108,25 @@ class Inbox:
         return item.view()
 
     def _continue_conversation(self, email: Email) -> Email:
-        """Connect an email to a deal we answered with a yes. The address must be exactly the same and not be faked."""
-        before = [item for item in self._items.values()
-                  if item.approved_at and item.label == "deal" and item.answer not in ("decline", "later")
-                  and item.email.from_email.casefold() == email.from_email.casefold()]
-        if not before or email.failed_checks:
+        """Connect an email to what the same sender wrote before. The address must be exactly the same and not be
+        faked. Only a deal we answered with a yes makes the new email a deal too."""
+        if email.failed_checks:
             return email
-        last = max(before, key=lambda item: item.approved_at)
-        if not email.history and not email.earlier:
-            email = email.with_history([*last.email.history, Message(ours=False, name=last.email.from_name, text=last.email.body),
-                                        Message(ours=True, text=last.approved_text)])
-        return email.model_copy(update={"continues_deal": True})
+        before = [item for item in self._items.values()
+                  if item.email.from_email.casefold() == email.from_email.casefold() and not item.email.failed_checks]
+        answered = [item for item in before
+                    if item.approved_at and item.label == "deal" and item.answer not in ("decline", "later")]
+        since = max((item.approved_at for item in before if item.approved_at), default=0)
+        waiting = [Message(ours=False, name=item.email.from_name, text=item.email.body) for item in before
+                   if not item.approved_at and item.label not in ("scam", "spam") and item.received_at >= since]
+        history = waiting
+        if answered:
+            last = max(answered, key=lambda item: item.approved_at)
+            history = [*last.email.history, Message(ours=False, name=last.email.from_name, text=last.email.body),
+                       Message(ours=True, text=last.approved_text), *waiting]
+        if history and not email.history and not email.earlier:
+            email = email.with_history(history)
+        return email.model_copy(update={"continues_deal": True}) if answered else email
 
     def check_file(self, id: str, name: str, data: bytes) -> dict:
         """Inspect one attachment, then read the whole email again with what was found."""

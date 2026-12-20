@@ -128,7 +128,8 @@ def test_no_yes_or_another_or_faked_sender_is_a_new_email(box, answer, change):
     if answer:
         box.answer("a", answer)
         box.approve("a", "Thank you.", checked=False)
-    assert not next_email(box, **change)["continues_deal"]
+    email = next_email(box, **change)
+    assert not email["continues_deal"] and not any(m["ours"] for m in email["history"])
 
 
 def test_meeting_puts_time_and_link_in_the_reply_exactly(box, monkeypatch):
@@ -156,3 +157,13 @@ def test_reminder_needs_a_future_time_and_ends_with_the_reply(box):
     box.remind("a", module.time.time() + 3600)
     box.answer("a", "info")
     assert box.approve("a", "Hello.", checked=False)["remind_at"] is None
+
+
+def test_two_unanswered_emails_become_one_conversation_without_a_yes(box):
+    email = next_email(box)
+    assert [m["text"] for m in email["history"]] == [EMAIL.body] and not email["continues_deal"]
+
+
+def test_a_scam_is_never_pulled_into_a_conversation(box):
+    box.correct("a", "scam")
+    assert next_email(box)["history"] == []
