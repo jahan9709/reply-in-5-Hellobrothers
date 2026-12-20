@@ -167,3 +167,14 @@ def test_two_unanswered_emails_become_one_conversation_without_a_yes(box):
 def test_a_scam_is_never_pulled_into_a_conversation(box):
     box.correct("a", "scam")
     assert next_email(box)["history"] == []
+
+
+@pytest.mark.parametrize("answer, continues", [("info", True), ("decline", False)])
+def test_answering_the_earlier_email_puts_the_answer_into_the_newer_one(box, answer, continues):
+    next_email(box)
+    box._pool.shutdown(wait=True)
+    box.answer("a", answer)
+    box.approve("a", "Our answer.", checked=False)
+    newer = box.view()[1]
+    assert [(m["ours"], m["text"]) for m in newer["email"]["history"]] == [(False, EMAIL.body), (True, "Our answer.")]
+    assert newer["email"]["continues_deal"] is continues and newer["approved_at"] is None

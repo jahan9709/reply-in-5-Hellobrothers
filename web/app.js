@@ -31,7 +31,7 @@ const TERMS = {
 };
 
 const FOLDABLE = ["later", "done", "declined", "scam", "spam"];
-const state = { folded: new Set(JSON.parse(localStorage.getItem("folded") ?? "[]")), items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, shown: "" };
+const state = { folded: new Set(JSON.parse(localStorage.getItem("folded") ?? "[]")), items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, replyTo: null, shown: "" };
 const $ = (id) => document.getElementById(id);
 const small = matchMedia("(max-width: 1149px)");  // docked next to an email app: list first, details on click
 
@@ -135,7 +135,9 @@ function summaryOf(item, group) {
   } else if (item.approved_at && item.meeting_at) lines.push([ANSWERS[item.answer], when(item.meeting_at)]);
   else if (item.approved_at) lines.push(["You", ANSWERS[item.answer] ?? "Replied"]);
   else if (deadline) lines.push(["Due", deadline]);
-  if (!item.approved_at && item.email.continues_deal) lines.push(["Reply", "they answered your last message"]);
+  const ours = pastWith(item);
+  if (!item.approved_at && item.email.continues_deal) lines.push(ours.length && ours.every((o) => o.approved_at > item.received_at)
+    ? ["Conversation", "you answered their earlier email"] : ["Reply", "they answered your last message"]);
   else if (!item.approved_at && item.email.history.length) lines.push(["Conversation", `${item.email.history.length + 1} emails from them`]);
   if (!item.approved_at && !item.email.continues_deal && pastWith(item).some(saidNo)) lines.push(["Before", "you said no to this sender"]);
   return lines;
@@ -232,20 +234,38 @@ const said = (ours, name, text, findings = []) => el("div", { class: ours ? "sai
 
 // Every earlier answer to this sender, also a no. After a yes the conversation itself is shown instead.
 function renderPast(item) {
-  return pastWith(item).filter((other) => saidNo(other) || !item.email.earlier).map((other) =>
+  return pastWith(item).filter((other) => !item.email.history.some((m) => m.ours && m.text === other.approved_text) && (saidNo(other) || !item.email.earlier)).map((other) =>
     el("details", { class: "history", open: saidNo(other) },
       el("summary", {}, `${when(other.approved_at)}: ${saidNo(other) ? "you said no" : "you replied"} (${ANSWERS[other.answer] ?? "reply"})`),
       said(false, other.email.from_name || "Sender", other.email.body), said(true, "You", other.approved_text)));
 }
 
+// An earlier email in the conversation that nobody has answered yet. It can still get its own reply.
+const waitingEmail = (item, text) => state.items.find((other) => other !== item && !other.approved_at && isDeal(other)
+  && other.email.body === text && other.email.from_email.toLowerCase() === item.email.from_email.toLowerCase());
+
+function replyButton(item) {
+  const chosen = (state.replyTo ?? state.selected) === item.email.id;
+  return el("button", { class: "reply-here", "aria-pressed": String(chosen), disabled: chosen, onclick: () => {
+    state.replyTo = item.email.id === state.selected ? null : item.email.id;
+    render();
+  } }, chosen ? "Answering this one" : "Reply to this one");
+}
+
 // What was said before, oldest first, above the new message.
-function renderHistory(email, findings) {
+function renderHistory(item, findings) {
+  const { email } = item;
   if (!email.earlier) return [];
   const count = email.history.length;
   return [el("details", { class: "history", open: true },
     el("summary", {}, count ? `Conversation so far (${count})` : "Conversation so far"),
     ...(count
-      ? email.history.map((m) => said(m.ours, m.ours ? "You" : m.name || "Sender", m.text, findings))
+      ? email.history.map((m) => {
+        const bubble = said(m.ours, m.ours ? "You" : m.name || "Sender", m.text, findings);
+        const waiting = !m.ours && waitingEmail(item, m.text);
+        if (waiting) bubble.append(replyButton(waiting));
+        return bubble;
+      })
       : [el("div", { class: "said" }, el("p", {}, ...marked(email.earlier, findings)))])),
   ];
 }
@@ -262,9 +282,10 @@ function renderEmail(item) {
     email.reply_to && email.reply_to !== email.from_email
       ? el("p", { class: "quiet" }, "Replies go to ", ...marked(email.reply_to, findings)) : null,
     ...renderPast(item),
-    ...renderHistory(email, findings),
+    ...renderHistory(item, findings),
     email.earlier || renderPast(item).length ? el("h3", { class: "new-message" }, "New message") : null,
     el("p", { class: "text" }, ...marked(email.body, findings)),
+    !item.approved_at && email.history.some((m) => !m.ours && waitingEmail(item, m.text)) ? replyButton(item) : null,
     item.approved_at ? el("div", { class: "history" }, said(true, `You, ${when(item.approved_at)}`, item.approved_text)) : null,
     ...(email.links.length ? [el("details", { open: true }, el("summary", {}, "Where the links go"),
       ...email.links.map((link) => el("p", { class: "link" }, `${link.text || "Picture"}: `, ...marked(link.url, findings))))] : []),
@@ -550,6 +571,9 @@ function renderAssistant(item) {
           document.body.classList.contains("with-email") ? "Hide email" : "Show email"),
         el("button", { onclick: () => select(null) }, "Close")),
       el("h2", {}, VERDICT[group]), el("p", {}, explain(item, group))),
+    item.email.id === state.replyTo && el("section", { class: "reply-note" },
+      el("p", {}, item.approved_at ? "You answered their earlier email: " : "You are answering their earlier email: ", el("b", {}, item.email.subject)),
+      el("button", { onclick: () => { state.replyTo = null; render(); } }, "Go to the newest email")),
     decision && !item.approved_at && renderWhy(decision),
     deal && renderLocks(item),
     deal && renderReply(item),
@@ -576,6 +600,7 @@ async function act(button, error, action, onDone, onFail) {
 }
 
 function select(id) {
+  state.replyTo = null;
   state.selected = small.matches && state.selected === id ? null : id;
   render();
   showSelected();
@@ -595,7 +620,7 @@ function render() {
     return;
   }
   renderEmail(item);
-  renderAssistant(item);
+  renderAssistant(state.items.find((i) => i.email.id === state.replyTo) ?? item);
 }
 
 async function refresh(force = false) {
@@ -687,7 +712,7 @@ $("add-dialog").querySelector("[name=original]").addEventListener("change", (eve
 $("restart").hidden = !new URLSearchParams(location.search).has("demo");
 $("restart").addEventListener("click", async (event) => {
   event.target.disabled = true;
-  try { await api("restart", {}); state.edits = {}; state.steps = {}; await refresh(true); } finally { event.target.disabled = false; }
+  try { await api("restart", {}); state.edits = {}; state.steps = {}; state.replyTo = null; await refresh(true); } finally { event.target.disabled = false; }
 });
 
 small.addEventListener("change", () => refresh(true));

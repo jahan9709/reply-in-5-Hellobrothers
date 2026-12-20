@@ -128,6 +128,21 @@ class Inbox:
             email = email.with_history(history)
         return email.model_copy(update={"continues_deal": True}) if answered else email
 
+    def _add_to_later_emails(self, answered: Item) -> None:
+        """We answered an earlier email in a conversation: put the answer into the emails that came after it."""
+        theirs = answered.email
+        for item in self._items.values():
+            history = item.email.history
+            at = next((n for n, m in enumerate(history) if not m.ours and m.text == theirs.body), None)
+            if (item is answered or item.approved_at or at is None
+                    or item.email.from_email.casefold() != theirs.from_email.casefold()):
+                continue
+            history = [*history[:at + 1], Message(ours=True, text=answered.approved_text), *history[at + 1:]]
+            yes = answered.answer not in ("decline", "later")
+            item.email = item.email.with_history(history).model_copy(
+                update={"continues_deal": item.email.continues_deal or yes})
+            item.answer = item.reply = None  # written before this answer existed
+
     def check_file(self, id: str, name: str, data: bytes) -> dict:
         """Inspect one attachment, then read the whole email again with what was found."""
         item = self._read_item(id)
@@ -216,6 +231,7 @@ class Inbox:
             if problems and not checked:
                 raise Refused("; ".join(problems))
             item.approved_at, item.approved_text, item.remind_at = time.time(), text, None
+            self._add_to_later_emails(item)
             self._save()
             return item.view()
 

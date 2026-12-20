@@ -38,6 +38,7 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
 - **Start** makes a new practice email arrive every 8 seconds until **Stop**. Open the page with `?demo` for a **Start over** button that resets everything.
 - **Earlier messages** can be added to a new email. They matter: a passport request from a stranger is a scam, but in a real conversation it is locked and checked first.
+- Several unanswered emails from one sender are shown as **one conversation**. Each message in it has its own **Reply to this one** button, and the answer appears in the conversation.
 - **Remind me later** puts an email aside and brings it back to the top at the chosen time.
 - **Video meeting** and **Phone call** propose a time and share a link or number, or ask for theirs. No AI writes these, so the time, link and number stay exact. They are not shared while something is locked. The proposed time can be saved as a calendar file.
 - **Said no** keeps every refusal. When that sender writes again, the old offer and the refusal are shown above the new email.

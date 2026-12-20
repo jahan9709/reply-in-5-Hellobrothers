@@ -101,6 +101,10 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .said.ours { margin: 10px 0 0 48px; background: var(--deal-soft); }
 .said strong { font-size: 14px; }
 .said p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; }
+.reply-here { margin-top: 10px; padding: 6px 12px; font-size: 14px; }
+.reply-here[aria-pressed="true"] { opacity: 1; background: var(--ink); border-color: var(--ink); color: var(--white); }
+.reply-note { display: grid; gap: 8px; justify-items: start; }
+.reply-note button { padding: 6px 12px; font-size: 14px; }
 .new-message { margin-top: 24px; font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 #email .new-message + .text { margin-top: 10px; }
 .files { margin-top: 32px; max-width: 66ch; padding-top: 18px; border-top: 1px solid var(--line); }
