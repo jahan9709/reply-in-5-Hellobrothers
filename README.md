@@ -9,7 +9,7 @@ Built for OVO Hack 48, track "Reply in 5 minutes".
 
 ## How it works
 
-1. **Claude** reads the email and reports signals and terms, each with a quote from the email.
+1. **The AI** (Gemini or Claude) reads the email and reports signals and terms, each with a quote from the email.
 2. **Code** checks that the quotes are real, and inspects domains, attachments and pay.
 3. **Code** applies fixed rules: `deal`, `spam` or `scam`. Same evidence, same answer.
 4. **Code** locks risky actions (sign in, open a file, pay, share bank details), even on a deal.
@@ -57,9 +57,9 @@ Use a separate account with made-up emails: what is read is also sent to the AI 
 
 `docs/` is the same screen without a server. `python -m triage.demo` builds it: the real code works out every decision and reply in advance from the saved results. It cannot read new emails or connect to Gmail.
 
-## Claude or Gemini
+## Which AI reads the emails
 
-Put `GEMINI_API_KEY` in `.env` to read new emails with Google Gemini instead of Claude. It has a free tier, but Google may use what is sent there, so use made-up emails only. If one free model is busy, the next one is tried. The rules, locks and checks are the same code for both. **All scores in EVALUATION.md are Claude's. Gemini has not been scored.**
+New emails are read by Google Gemini when `GEMINI_API_KEY` is in `.env`. Without it, Claude is used with `ANTHROPIC_API_KEY`. Gemini has a free tier, but Google may use what is sent there, so use made-up emails only. If one free model is busy, the next one is tried. The rules, locks and checks are the same code for both. **All scores in EVALUATION.md are Claude's. Gemini has not been scored.**
 
 ## Without an API key
 
