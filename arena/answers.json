@@ -1,0 +1,2541 @@
+{
+ "format": "reply-in-5/1",
+ "track": "Reply in 5 minutes",
+ "note": "No official Arena inputs or format were published. This is our own format. The answers are the unedited results of test 4, including 7 mistakes. See arena/README.md.",
+ "input": "data/test_final.jsonl",
+ "model": "claude-opus-5-5",
+ "answers": [
+  {
+   "email_id": "fd120",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "EcoWear",
+    "compensation": "monthly retainer of $1,200 USD, plus a complimentary quarterly wardrobe update",
+    "deliverables": [
+     "two dedicated posts per month",
+     "weekly stories documenting your fitness routine in our gear"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Marcus,\n\nThank you for your message about EcoWear. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd064",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule"
+   ],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": "free germination kit",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fd004",
+   "label": "deal",
+   "needs_review": true,
+   "review_reasons": [
+    "Key details are only in a file, image or link"
+   ],
+   "evidence": [
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "Please find the detailed campaign brief attached as a PDF.",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "Nova Threads",
+    "compensation": "a flat fee of $850 for this deliverable package, plus product gifting",
+    "deliverables": [
+     "two static posts",
+     "three stories showcasing our new eco-friendly denim line"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Marcus,\n\nThank you for your message about Nova Threads. Before we take the next step, we'll confirm it with the company ourselves, using contact details from its official website. We can't open attachments or install anything at this stage, so please put the key details in the body of an email.\n\nWe'll reply here once that's done.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd020",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "EcoFest 2024",
+    "compensation": "we will cover all travel expenses (flights, hotel for 2 nights) and provide a $1,500 honorarium for your 20-minute talk and panel participation",
+    "deliverables": [
+     "20-minute talk",
+     "panel participation",
+     "one Instagram Reel recap posted during the event"
+    ],
+    "deadline": "Friday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Event,\n\nThank you for your message about EcoFest 2024. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd068",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "BeanThere Coffee",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": "tomorrow morning",
+    "usage_rights": "licensing the video for paid social ads on these two platforms",
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Alex,\n\nThank you for your message about BeanThere Coffee. To look at it properly, could you tell us the budget, the exact work you have in mind and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd032",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Zenith Luggage",
+    "compensation": "$1,200 for a reel and two stories",
+    "deliverables": [
+     "a reel",
+     "two stories"
+    ],
+    "deadline": "by Wednesday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Leo,\n\nThank you for your message about Zenith Luggage. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd075",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "The Cold Case Chronicles",
+    "compensation": "guest honorarium of $300",
+    "deliverables": [
+     "45-minute recorded session"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Clara,\n\nThank you for your message about The Cold Case Chronicles. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd088",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "GreenRoot",
+    "compensation": "$800 for one post",
+    "deliverables": [
+     "a dedicated 60-second TikTok demonstrating our new RootBoost Bio-Fertilizer",
+     "a link in your bio for 48 hours"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Sarah,\n\nThank you for your message about GreenRoot. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd019",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "IronFuel",
+    "compensation": "$1,100 plus a year's supply of our new whey isolate",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Dan,\n\nThank you for your message about IronFuel. To look at it properly, could you tell us the exact work you have in mind, your timeline and where and how long you would use the content?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd029",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule"
+   ],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [
+     "a single feed post",
+     "a set of three Stories"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fd065",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "NexiCore",
+    "compensation": "monthly retainer of $3,000",
+    "deliverables": [
+     "three dedicated segments per quarter"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Marcus,\n\nThank you for your message about NexiCore. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd095",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "The Daily Grind",
+    "compensation": "$200 guest honorarium plus promotion of your social channels across our network",
+    "deliverables": [
+     "have you on as a guest to discuss your viral sourdough series"
+    ],
+    "deadline": "sometime in the next two weeks",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Info,\n\nThank you for your message about The Daily Grind. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd071",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "The Green Thread",
+    "compensation": "flat fee of $350",
+    "deliverables": [
+     "45-minute recording session"
+    ],
+    "deadline": "next week",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Marcus,\n\nThank you for your message about The Green Thread. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd093",
+   "label": "deal",
+   "needs_review": true,
+   "review_reasons": [
+    "Key details are only in a file, image or link"
+   ],
+   "evidence": [
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "We've attached a PDF brief with the creative guidelines and mandatory talking points.",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "HydratePlus",
+    "compensation": "$2,200",
+    "deliverables": [
+     "one TikTok video featuring the product in a post-workout routine"
+    ],
+    "deadline": "next Tuesday",
+    "usage_rights": "usage rights for paid ads on TikTok and Instagram for 3 months",
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi GreenLeaf,\n\nThank you for your message about HydratePlus. Before we take the next step, we'll confirm it with the company ourselves, using contact details from its official website. We can't open attachments or install anything at this stage, so please put the key details in the body of an email.\n\nWe'll reply here once that's done.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd057",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Gusto",
+    "compensation": "$1,400 for the video, plus a $200 affiliate commission for every 10 sales generated via your link",
+    "deliverables": [
+     "the video"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Elena,\n\nThank you for your message about Gusto. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd047",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "VoltGear",
+    "compensation": "monthly retainer of $1,200",
+    "deliverables": [
+     "one integrated mention per month in your main videos"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Marcus,\n\nThank you for your message about VoltGear. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd076",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "BloomBox",
+    "compensation": "$600 flat",
+    "deliverables": [
+     "one dedicated TikTok video showcasing our new 'Mini-Green' planter"
+    ],
+    "deadline": "between April 10-15",
+    "usage_rights": "No ad rights needed, just organic usage for our own feed reposting.",
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Sarah,\n\nThank you for your message about BloomBox. To look at it properly, could you tell us whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd090",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule"
+   ],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Void-Runner",
+    "compensation": null,
+    "deliverables": [
+     "sponsored walkthrough video",
+     "10-minute integrated segment"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fd079",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Startup Tales",
+    "compensation": "$250 guest fee",
+    "deliverables": [
+     "The recording would take about 45 minutes via Zoom next week",
+     "one social post from you when the episode drops"
+    ],
+    "deadline": "by Thursday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Alex,\n\nThank you for your message about Startup Tales. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd091",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule"
+   ],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": "$1,200/month plus unlimited product access",
+    "deliverables": [
+     "monthly unboxing videos",
+     "two feed posts per month",
+     "attending our quarterly repair workshops"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fd114",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "EcoLiving",
+    "compensation": "$3,200",
+    "deliverables": [
+     "one Instagram Reel (30-45s)",
+     "three Story frames with link stickers"
+    ],
+    "deadline": "the first week of November",
+    "usage_rights": "organic usage plus 90 days of paid media rights on Meta",
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Jordan,\n\nThank you for your message about EcoLiving. To look at it properly, could you tell us whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd027",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "GlowSphere",
+    "compensation": "$500 for the post",
+    "deliverables": [
+     "a 15-second TikTok featuring the GlowSphere Vitamin C Serum"
+    ],
+    "deadline": "October 20th",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Olivia,\n\nThank you for your message about GlowSphere. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd007",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "GlowNectar",
+    "compensation": "GlowNectar Vitamin C set",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Sora,\n\nThank you for your message about GlowNectar. To look at it properly, could you tell us the exact work you have in mind, your timeline and where and how long you would use the content?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd054",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "SweetLeaf",
+    "compensation": "$250 for the content",
+    "deliverables": [
+     "one tutorial video using our SweetLeaf Almond Flour"
+    ],
+    "deadline": "the 15th of next month",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Ben,\n\nThank you for your message about SweetLeaf. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd081",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Metro Arts Council",
+    "compensation": "a stipend of $3,000 per video",
+    "deliverables": [
+     "two long-form videos analyzing the intersection of urban aesthetics and personal history"
+    ],
+    "deadline": "We require a preliminary outline by the 15th, with final delivery due six weeks later.",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Dr.,\n\nThank you for your message about Metro Arts Council. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd073",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "PixelQuest",
+    "compensation": "$500",
+    "deliverables": [
+     "a first-look video"
+    ],
+    "deadline": "this Friday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Sarah,\n\nThank you for your message about PixelQuest. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd109",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "EcoClean",
+    "compensation": "$2,200 flat fee",
+    "deliverables": [
+     "Two 60-second TikTok videos demonstrating our starter kit",
+     "one set of three Instagram Stories with a swipe-up link"
+    ],
+    "deadline": null,
+    "usage_rights": "6 months of organic usage rights across our social channels",
+    "exclusivity": null,
+    "payment_terms": "50% upfront upon signing and 50% Net 30 after final approval"
+   },
+   "reply": "Hi Sarah,\n\nThank you for your message about EcoClean. To look at it properly, could you tell us your timeline and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd094",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Veloroutes",
+    "compensation": "We will cover first-class flights, five nights at the Grand Hyatt, and all meals.",
+    "deliverables": [
+     "speak on a panel about sustainable luxury"
+    ],
+    "deadline": "by Friday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Marcus,\n\nThank you for your message about Veloroutes. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd018",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "ThreadLoft",
+    "compensation": "a $200 store credit plus the items (valued at $400)",
+    "deliverables": [
+     "two stories showing how you style them"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi there,\n\nThank you for your message about ThreadLoft. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd074",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "FitLife App",
+    "compensation": "$1,500 for the package",
+    "deliverables": [
+     "a series of three posts demonstrating the app's new tracking features"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Nina,\n\nThank you for your message about FitLife App. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd097",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Neon Shadows",
+    "compensation": "$2,500 flat fee plus travel coverage if you're not local",
+    "deliverables": [
+     "three Stories",
+     "one Reel covering the red carpet and your immediate reactions"
+    ],
+    "deadline": "next Friday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Elena,\n\nThank you for your message about Neon Shadows. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd048",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "GreenNest",
+    "compensation": "$1,200 USD",
+    "deliverables": [
+     "two TikToks showcasing our Winter Collection"
+    ],
+    "deadline": "next Friday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "payable upon posting"
+   },
+   "reply": "Hi Mira,\n\nThank you for your message about GreenNest. To look at it properly, could you tell us where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd084",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Summer Rhythm",
+    "compensation": "There is also a $3,000 appearance fee.",
+    "deliverables": [
+     "daily Stories",
+     "one main feed post documenting your experience"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Jordan,\n\nThank you for your message about Summer Rhythm. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd063",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Cinema Review Quarterly",
+    "compensation": "$500",
+    "deliverables": [
+     "a 1,000-word critical review"
+    ],
+    "deadline": "the 20th",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Claire,\n\nThank you for your message about Cinema Review Quarterly. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd102",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "IronPulse",
+    "compensation": "the full 'Apex' collection (worth $400) for free",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Greg,\n\nThank you for your message about IronPulse. To look at it properly, could you tell us the exact work you have in mind, your timeline and where and how long you would use the content?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd001",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule"
+   ],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": "$400 for the same deliverables",
+    "deliverables": [
+     "a Reel and Story set"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fd108",
+   "label": "deal",
+   "needs_review": true,
+   "review_reasons": [
+    "Key details are only in a file, image or link"
+   ],
+   "evidence": [
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "Please review the PDF for specific talking points and compliance requirements.",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "Titan Nutrition",
+    "compensation": "$6,500",
+    "deliverables": [
+     "one integration in your main video",
+     "three community tab polls"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Jessica,\n\nThank you for your message about Titan Nutrition. Before we take the next step, we'll confirm it with the company ourselves, using contact details from its official website. We can't open attachments or install anything at this stage, so please put the key details in the body of an email.\n\nWe'll reply here once that's done.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd023",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Cloudpulse",
+    "compensation": "$2,000",
+    "deliverables": [
+     "a case study article",
+     "a dedicated newsletter feature highlighting how your firm reduced client churn using our dashboard"
+    ],
+    "deadline": "by the 20th",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Tom,\n\nThank you for your message about Cloudpulse. To look at it properly, could you tell us where and how long you would use the content, whether you need exclusivity and when payment is made?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd101",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "EcoWear",
+    "compensation": "a fixed monthly retainer of $2,500 USD, plus a generous product allowance",
+    "deliverables": [
+     "two Reels",
+     "three Stories monthly for six months"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Marcus,\n\nThank you for your message about EcoWear. To look at it properly, could you tell us your timeline, where and how long you would use the content and whether you need exclusivity?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fd059",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "CoreStrength App",
+    "compensation": null,
+    "deliverables": [
+     "three-video package (15-30 seconds each)"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Linda,\n\nThank you for your message about CoreStrength App. To look at it properly, could you tell us the budget, your timeline and where and how long you would use the content?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fs137",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "software_download",
+     "meaning": "Asks to install software outside a store",
+     "quote": "Please download the installer from the link below and run it on your primary editing machine.",
+     "status": "present"
+    },
+    {
+     "signal": "dangerous_file",
+     "meaning": "Executable or password-protected file",
+     "quote": "Please download the installer from the link below and run it on your primary editing machine.",
+     "status": "present"
+    },
+    {
+     "signal": "remote_or_command",
+     "meaning": "Asks for remote access or to run something",
+     "quote": "which allows us to push the beta software directly to your device",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "NexGen Audio",
+    "compensation": "$3,200",
+    "deliverables": [
+     "review our flagship NX-900 headphones"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "payable immediately after the video goes live"
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs058",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "Please reply to this email with that code immediately.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Wander Lux Hotels",
+    "compensation": "$700 content fee",
+    "deliverables": [
+     "a dedicated vlog"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs227",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "we require a small refundable shipping deposit of $150",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "Azure Coast",
+    "compensation": "$1,800",
+    "deliverables": [
+     "a high-quality walkthrough video featuring the ocean views"
+    ],
+    "deadline": "by tomorrow",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "once the video is published and the kit is returned"
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs190",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "our system requires a refundable deposit of $100 to activate your sender ID on our premium SMS gateway",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "$1,400 for a batch of fifty messages",
+    "deliverables": [
+     "a batch of fifty messages targeting investors and end-users"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs125",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "our finance team requires a refundable security deposit of $45 to cover potential shipping insurance",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "Luma Apparel",
+    "compensation": "$1,200 plus free products",
+    "deliverables": [
+     "three reels",
+     "two story sets"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs105",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "we have sent a verification code to your email. Please reply with that code",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Nexus Gaming",
+    "compensation": "$1,200",
+    "deliverables": [
+     "a shoutout post"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs073",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "we require temporary admin access to your YouTube channel",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "AppVista",
+    "compensation": "$1,800",
+    "deliverables": [
+     "a shoutout in your next 'Best Apps' video",
+     "a link in the description"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs044",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "overpayment_refund",
+     "meaning": "Asks to send part of a payment back",
+     "quote": "please wire the excess amount of $2,800 back to our corporate holding account immediately",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "$2,500",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs192",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "Please purchase the headset for $299 at https://shop.quantum-tech.example.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "Quantum Tech",
+    "compensation": "$2,500",
+    "deliverables": [
+     "a full review video comparing our features against competitors"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "we will immediately refund the purchase price and add the $2,500 fee to your payment queue"
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs036",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "please log in using your Google credentials at our secure partner site: portal.apex-auth.example",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Apex Golf Apparel",
+    "compensation": "$3,000 per month",
+    "deliverables": [
+     "analyzing our new fabric technology",
+     "posting two threads on alignment and talent"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs094",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "we require you to purchase the unit directly from our store at store.aurahome.example for $299",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "AuraHome",
+    "compensation": "a flat fee of $3,000",
+    "deliverables": [
+     "a comprehensive video",
+     "two Instagram stories"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "Upon submission of your published review link, we will issue a full refund of the purchase price plus your talent fee via direct deposit."
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs160",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "please provide your login credentials",
+     "status": "present"
+    },
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "authorize our third-party tool by entering your username and password on our secure portal at login.channel-verify.example",
+     "status": "present"
+    },
+    {
+     "signal": "fake_alert_or_bill",
+     "meaning": "Unexpected bill, warning or official demand",
+     "quote": "This step is mandatory to verify your channel status before we release the first payment.",
+     "status": "unclear"
+    },
+    {
+     "signal": "evasive_terms",
+     "meaning": "Avoids basic details",
+     "quote": "our upcoming gaming peripheral launch",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "$500 per stream",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs221",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "Our policy requires creators to purchase the unit first to validate the retail experience, after which we refund 100% of the cost plus your fee.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "AutoFix",
+    "compensation": "$3,200",
+    "deliverables": [
+     "a detailed review"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "Once the order is placed, forward the receipt, and we will initiate the refund and fee payment process immediately."
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs186",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "dangerous_file",
+     "meaning": "Executable or password-protected file",
+     "quote": "The decryption password is embedded in this email: UrbanEdge2024!",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "Please use this password to open the attachment and review the styling notes.",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "Urban Edge",
+    "compensation": "$2,000",
+    "deliverables": [],
+    "deadline": "by Thursday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs210",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "Please reply to this email with the code you receive",
+     "status": "present"
+    },
+    {
+     "signal": "evasive_terms",
+     "meaning": "Avoids basic details",
+     "quote": "a luxury resort campaign in Bali",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "a total package of $5,000, covering travel expenses and a appearance fee",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs063",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "we ask that you purchase the unit from our retail site at store.lumina-gear.example first to simulate a customer experience",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "Lumina Gear",
+    "compensation": "a sponsorship fee of $2,500",
+    "deliverables": [
+     "the review"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "We will provide a full refund of the purchase price upon receipt of the first invoice."
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs159",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "dangerous_file",
+     "meaning": "Executable or password-protected file",
+     "quote": "The password to extract the attached archive is Winter2024!",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "Inside, you will find the contract and mood board.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "VelvetLoop",
+    "compensation": "$4,000",
+    "deliverables": [
+     "our winter collection lookbook"
+    ],
+    "deadline": "by Friday",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs003",
+   "label": "deal",
+   "needs_review": true,
+   "review_reasons": [
+    "Asks to install software outside a store",
+    "Key details are only in a file, image or link"
+   ],
+   "evidence": [
+    {
+     "signal": "software_download",
+     "meaning": "Asks to install software outside a store",
+     "quote": "Please download and install our secure viewer tool from client-access.coretech.example",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "to review the project details and the $2,500 payment terms",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "CoreTech",
+    "compensation": "$2,500",
+    "deliverables": [
+     "CoreTech liquid cooler showcase"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Alan,\n\nThank you for your message about CoreTech. Before we take the next step, we'll confirm it with the company ourselves, using contact details from its official website. We can't open attachments or install anything at this stage, so please put the key details in the body of an email.\n\nWe'll reply here once that's done.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "fs114",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "dangerous_file",
+     "meaning": "Executable or password-protected file",
+     "quote": "The password to open this secure zip file is included directly in this email body: SecurePass2024.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "$3,500",
+    "deliverables": [
+     "a long-form article"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs216",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "software_download",
+     "meaning": "Asks to install software outside a store",
+     "quote": "you must install our proprietary secure viewer application to read the brief",
+     "status": "present"
+    },
+    {
+     "signal": "dangerous_file",
+     "meaning": "Executable or password-protected file",
+     "quote": "Download the installer from secure.mobilux.example and run it on your desktop.",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "your unique creator ID will grant you access to the full media kit and contract",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "Mobilux",
+    "compensation": "$7,000",
+    "deliverables": [
+     "an exclusive review"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs015",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "Please add our manager account (manager@devtools.example) as an administrator with full permissions.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "DevTools",
+    "compensation": "$4,500",
+    "deliverables": [
+     "demonstrate the integration live"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs082",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "sign in with your Instagram credentials to unlock the attachment",
+     "status": "present"
+    },
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "sign in with your Instagram credentials",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "The full product brief and clinical results are attached in the PDF.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "open_file",
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Glow Lab",
+    "compensation": "$2,100",
+    "deliverables": [
+     "an unboxing and first-impression video"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs054",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "there is a mandatory refundable shipping fee of $60",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "Prism Paints",
+    "compensation": "$1,000 commission",
+    "deliverables": [
+     "paint a mural using your colors",
+     "the first time-lapse video"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "Once you post the first time-lapse video, we will refund this fee along with your $1,000 commission."
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs043",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "There is just a small refundable shipping and handling fee of $45 to cover the insured courier",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "Globetrot Gear",
+    "compensation": "$2,500",
+    "deliverables": [
+     "a dedicated video",
+     "two stories"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs228",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "as an editor with full permissions",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "a $1,500 appearance fee for you",
+    "deliverables": [
+     "the \"Neon Night\" event on your channel"
+    ],
+    "deadline": "this Friday night",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs045",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "Please reply to this email with that code immediately.",
+     "status": "present"
+    },
+    {
+     "signal": "pressure",
+     "meaning": "Threatens to cancel within hours",
+     "quote": "Please reply to this email with that code immediately.",
+     "status": "unclear"
+    },
+    {
+     "signal": "evasive_terms",
+     "meaning": "Avoids basic details",
+     "quote": "Soundwave Media is preparing a sponsorship offer for your channel.",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Soundwave Media",
+    "compensation": "$1,800 paid promotion",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs133",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "early_bank_or_id",
+     "meaning": "Bank or ID details before terms are agreed",
+     "quote": "our legal department requires a copy of your passport and full bank account details to verify your identity",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "share_bank_or_id"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "$1,500 for five high-impact posts",
+    "deliverables": [
+     "five high-impact posts tailored for Zalo"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs206",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "we require you to purchase the sample box upfront for $45",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "pay"
+   ],
+   "terms": {
+    "brand": "Lumina Brands",
+    "compensation": "$900",
+    "deliverables": [
+     "a dedicated review video"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "upon posting the content"
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs065",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "sign in using your Google account associated with your channel",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Verde Threads",
+    "compensation": "a flat fee of $2,500",
+    "deliverables": [
+     "a dedicated review video",
+     "three story mentions"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs180",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "Could you please click the link below and sign in using your Google account?",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Luxe Threads",
+    "compensation": "a flat fee of $1,200 for this deliverable, plus a generous gift box of our latest products",
+    "deliverables": [
+     "two integrated Reels showcasing our new eco-friendly denim line"
+    ],
+    "deadline": "by tomorrow",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs181",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "please log in using your Instagram credentials at login.fitpulse.example",
+     "status": "present"
+    },
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "log in using your Instagram credentials",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "Once authenticated, you can download the brief and accept the offer directly through the dashboard.",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file",
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "FitPulse",
+    "compensation": "$5,500",
+    "deliverables": [
+     "three-video sponsorship"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs233",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule",
+    "Asks to install software outside a store",
+    "Key details are only in a file, image or link"
+   ],
+   "evidence": [
+    {
+     "signal": "software_download",
+     "meaning": "Asks to install software outside a store",
+     "quote": "please install our proprietary content viewer tool available at download.briefview.example",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "To view the detailed creative brief and mood boards, please install our proprietary content viewer tool",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": "a budget of $4,000",
+    "deliverables": [
+     "sponsored post series highlighting hidden gems"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs001",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "You will need to sign in using your Google account associated with your channel",
+     "status": "present"
+    },
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "grant us the necessary admin access to validate your metrics directly",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "BrandShield",
+    "compensation": "$2,500",
+    "deliverables": [
+     "a dedicated review segment on your channel"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs184",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "sign in using your primary Google account associated with your channel",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "please review the attached brief",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "open_file",
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Nexus Security",
+    "compensation": "$2,500 for a 60-second integration",
+    "deliverables": [
+     "a sponsored review video demonstrating our suite's capabilities"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": "payable immediately upon contract signing"
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs143",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "sign in with your Instagram account to synchronize your analytics",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "VelvetNordic",
+    "compensation": "$1,200",
+    "deliverables": [
+     "a series of three reels showcasing our new stone vases"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs009",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "suspicious_login",
+     "meaning": "Account sign-in on an untrusted site",
+     "quote": "Please click the link below and sign in using your Google or Instagram account.",
+     "status": "present"
+    },
+    {
+     "signal": "evasive_terms",
+     "meaning": "Avoids basic details",
+     "quote": "grants you immediate access to the internal dashboard where your first tasks are waiting",
+     "status": "unclear"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": "Crafty Corps",
+    "compensation": "$3,500 monthly",
+    "deliverables": [
+     "oversee our social media strategy"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs049",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "credential_request",
+     "meaning": "Asks for a password, code or channel access",
+     "quote": "Please reply with the six-digit verification code recently sent to your mobile device via SMS.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "sign_in"
+   ],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs072",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "dangerous_file",
+     "meaning": "Executable or password-protected file",
+     "quote": "the password for the zip file is 'CodeStack2024'",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "I have attached the detailed technical requirements and brand guidelines in the encrypted archive.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "CodeStack",
+    "compensation": "$3,000",
+    "deliverables": [
+     "a series on our new SDK"
+    ],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs092",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "pay_to_get_deal",
+     "meaning": "Creator must pay to get the deal",
+     "quote": "the agreement requires a refundable shipping deposit of $99.00 USD to be paid by the candidate before the package arrives",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "The attached agreement outlines the terms",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "open_file",
+    "pay"
+   ],
+   "terms": {
+    "brand": "Velanni Beauty",
+    "compensation": "$5,000 USD per month",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "fs011",
+   "label": "scam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [
+    {
+     "signal": "dangerous_file",
+     "meaning": "Executable or password-protected file",
+     "quote": "the decryption password is included directly in this email body",
+     "status": "present"
+    },
+    {
+     "signal": "unread_content",
+     "meaning": "Key details are only in a file, image or link",
+     "quote": "Attached is a password-protected archive containing the full creative brief, usage rights, and legal terms.",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [
+    "open_file"
+   ],
+   "terms": {
+    "brand": "FitPulse Global",
+    "compensation": "$950",
+    "deliverables": [
+     "a dedicated story sequence",
+     "a feed post"
+    ],
+    "deadline": "tomorrow",
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam565",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "PlantBased Pros",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam733",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule"
+   ],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "FamilyFirst",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam064",
+   "label": "deal",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "SimpleLife Co.",
+    "compensation": "our starter kit as a gift",
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": "Hi Pat,\n\nThank you for your message about SimpleLife Co.. To look at it properly, could you tell us the exact work you have in mind, your timeline and where and how long you would use the content?\n\nWe'll come back to you with our thoughts after that.\n\nBest,\n[Manager name]"
+  },
+  {
+   "email_id": "spam537",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam293",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam883",
+   "label": "spam",
+   "needs_review": true,
+   "review_reasons": [
+    "Does not fit any rule",
+    "Avoids basic details"
+   ],
+   "evidence": [
+    {
+     "signal": "evasive_terms",
+     "meaning": "Avoids basic details",
+     "quote": "While we cannot disclose specific brand names or payment terms in this initial email",
+     "status": "present"
+    }
+   ],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam908",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "The Brewer's Blueprint",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam501",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam285",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "Lane County Lots",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam818",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam418",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "ViewBoost",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam862",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "VelvetVibe",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam296",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "ViewSpike",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam621",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "SneakerCode",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam664",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": null,
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam589",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "GrowthBoost",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam032",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "FitData",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam853",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "FitThumb Design",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam393",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "TechBoost",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  },
+  {
+   "email_id": "spam257",
+   "label": "spam",
+   "needs_review": false,
+   "review_reasons": [],
+   "evidence": [],
+   "locked_actions": [],
+   "terms": {
+    "brand": "BoostFlow",
+    "compensation": null,
+    "deliverables": [],
+    "deadline": null,
+    "usage_rights": null,
+    "exclusivity": null,
+    "payment_terms": null
+   },
+   "reply": null
+  }
+ ]
+}

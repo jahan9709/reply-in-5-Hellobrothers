@@ -101,3 +101,14 @@ def test_online_demo_is_up_to_date_and_has_no_key_or_gmail(tmp_path):
         made, published = (tmp_path / name).read_text(encoding="utf-8"), (ROOT / "docs" / name).read_text(encoding="utf-8")
         assert made == published, f"run python -m triage.demo ({name})"
         assert "@gmail.com" not in made and "AIza" not in made and "sk-ant" not in made
+
+
+def test_arena_answers_are_the_unedited_test_results():
+    import json
+
+    from triage.arena import answers
+
+    written = json.loads((ROOT / "arena" / "answers.json").read_text(encoding="utf-8"))
+    assert written == answers() and len(written["answers"]) == 100
+    expected = {row["id"]: row["expected"] for row in map(json.loads, (ROOT / "data" / "test_final.jsonl").open(encoding="utf-8"))}
+    assert sum(a["label"] == expected[a["email_id"]] for a in written["answers"]) == 93

@@ -5,7 +5,7 @@ Built for OVO Hack 48, track "Reply in 5 minutes".
 
 **Try it online:** https://jahan9709.github.io/reply-in-5-Hellobrothers/ (made-up emails with saved results, no AI and no sign-in)
 
-**Status:** work in progress. In test 4, 93 of 100 unseen synthetic emails were labelled correctly, and all 7 mistakes were marked for a person to check. Two rules changed after that test and are not scored yet. See [EVALUATION.md](EVALUATION.md).
+**Test result:** in test 4, 93 of 100 unseen synthetic emails were labelled correctly, and all 7 mistakes were marked for a person to check. Two rules changed after that test and are not scored yet. See [EVALUATION.md](EVALUATION.md).
 
 ## How it works
 
@@ -71,6 +71,10 @@ The app opens and the demo works without a key or credit. The sample and practic
 
 - **Needs an AI:** reading an email you add yourself, and writing a tailored reply. A new email is shown as "could not be read", never as safe or spam.
 - **Works without it:** the rules, locks, approvals, file inspection, and a check for account sign-in requests hidden in a file. Deals get a basic reply written without AI that only asks for missing terms.
+
+## Arena output
+
+[arena/answers.json](arena/answers.json) holds the unedited answers to the 100 emails of test 4. No official Arena inputs or format were available, so the format is our own. See [arena/README.md](arena/README.md).
 
 ## Data
 
