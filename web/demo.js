@@ -9,8 +9,8 @@ window.demoBackend = (() => {
   const now = () => Date.now() / 1000;
   const plain = (text) => text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
   const figures = (text) => new Set((text.match(/\d[\d,.]*\d|\d/g) ?? []).map((n) => n.replaceAll(",", "").replace(/\.$/, "")));
-  const sourceOf = ({ email, request }) => JSON.stringify([email.from_name, email.from_email, email.reply_to, email.subject,
-    email.attachments, email.earlier, email.body, email.hidden_text, email.links, email.files, request]);
+  const sourceOf = ({ email, request, contact }) => JSON.stringify([email.from_name, email.from_email, email.reply_to, email.subject,
+    email.attachments, email.earlier, email.body, email.hidden_text, email.links, email.files, request, contact]);
 
   function arrive(entry) {
     const copy = structuredClone(entry);
@@ -31,15 +31,17 @@ window.demoBackend = (() => {
   function write(entry) {
     const { item } = entry;
     const reply = ["decline", "later"].includes(item.answer) || !item.open_locks.length
-      ? entry.replies[item.answer] : entry.verify[item.open_locks.join(",")];
-    item.reply = { ...reply, body: reply.body.replace("{{request}}", () => item.request) };
+      ? entry.replies[item.contact ? `${item.answer}+contact` : item.answer] : entry.verify[item.open_locks.join(",")];
+    item.reply = { ...reply, body: reply.body.replace("{{request}}", () => item.request).replace("{{contact}}", () => item.contact) };
   }
 
   const actions = {
-    answer(entry, { answer, request = "" }) {
-      const asks = ["negotiate", "date"].includes(answer);
+    answer(entry, { answer, request = "", contact = "", meeting_at = null }) {
+      const talk = ["meeting", "call"].includes(answer);
+      const asks = talk || ["negotiate", "date"].includes(answer);
       if (asks && !request.trim()) throw new Error("Write what you want to ask for");
-      Object.assign(entry.item, { answer, request: asks ? request.trim() : "", reply: null });
+      Object.assign(entry.item, { answer, request: asks ? request.trim() : "",
+        contact: talk ? contact.trim() : "", meeting_at: talk ? meeting_at : null, reply: null });
       if (answer) write(entry);
     },
     verify(entry, { action, person, contact }) {
@@ -61,7 +63,11 @@ window.demoBackend = (() => {
       const known = figures(sourceOf(item));
       const added = [...figures(text)].filter((n) => !known.has(n));
       if (added.length && !checked) throw new Error(added.map((n) => `Number not in the email: ${n}`).join("; "));
-      Object.assign(item, { approved_at: now(), approved_text: text });
+      Object.assign(item, { approved_at: now(), approved_text: text, remind_at: null });
+    },
+    remind({ item }, { at }) {
+      if (at !== null && at <= now()) throw new Error("Choose a time in the future");
+      item.remind_at = at;
     },
     files(entry, _, id) {
       const before = entry.item.received_at;

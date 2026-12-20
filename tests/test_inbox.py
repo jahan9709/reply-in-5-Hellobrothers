@@ -16,7 +16,7 @@ def box(tmp_path, monkeypatch):
                       decision=Decision(label="deal", rule="5", needs_review=True, locked_actions=["pay"]),
                       reply=Reply(kind="verify", subject="Re: Video", body="We'll check first."))
 
-    def redraft(email, decision, terms, verified, answer, request):
+    def redraft(email, decision, terms, verified, answer, request, contact):
         return None if decision.label != "deal" else Reply(
             kind="verify" if decision.locked_actions else "draft", subject="Re: Video", body="Thanks!")
 
@@ -129,3 +129,30 @@ def test_no_yes_or_another_or_faked_sender_is_a_new_email(box, answer, change):
         box.answer("a", answer)
         box.approve("a", "Thank you.", checked=False)
     assert not next_email(box, **change)["continues_deal"]
+
+
+def test_meeting_puts_time_and_link_in_the_reply_exactly(box, monkeypatch):
+    monkeypatch.setattr(module, "draft_reply", real_draft_reply)
+    with pytest.raises(Refused):
+        box.answer("a", "meeting")
+    box.verify("a", "pay", "Dana", "+00 1234 5678")
+    when, link = "Tuesday, December 22 at 3:00 PM GMT+9", "https://meet.example/abc-123"
+    item = box.answer("a", "meeting", when, link, 1_800_000_000)
+    assert when in item["reply"]["body"] and link in item["reply"]["body"] and item["meeting_at"] == 1_800_000_000
+    assert box.approve("a", item["reply"]["body"], checked=False)["approved_at"]
+
+
+def test_phone_number_is_not_shared_while_something_is_locked(box, monkeypatch):
+    monkeypatch.setattr(module, "draft_reply", real_draft_reply)
+    reply = box.answer("a", "call", "Tuesday at 3 PM", "+82 10 0000 0000")["reply"]
+    assert reply["kind"] == "verify" and "0000" not in reply["body"]
+
+
+def test_reminder_needs_a_future_time_and_ends_with_the_reply(box):
+    with pytest.raises(Refused, match="future"):
+        box.remind("a", 1)
+    assert box.remind("a", module.time.time() + 3600)["remind_at"]
+    assert box.remind("a", None)["remind_at"] is None
+    box.remind("a", module.time.time() + 3600)
+    box.answer("a", "info")
+    assert box.approve("a", "Hello.", checked=False)["remind_at"] is None

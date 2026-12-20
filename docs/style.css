@@ -55,6 +55,8 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .fold[aria-expanded="false"]::after { content: "Show"; }
 .fold:hover::after { color: var(--ink); text-decoration: underline; }
 #list h2.ready, #list h2.done { color: var(--deal); }
+#list h2.due { color: var(--ink); }
+#list h2.later, #list h2.declined { color: var(--spam); }
 #list h2.check { color: var(--check); }
 #list h2.scam { color: var(--scam); }
 #list h2.spam, #list h2.reading { color: var(--spam); }
@@ -63,7 +65,8 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .mail.ready, .mail.done { --tone: var(--deal); --soft: var(--deal-soft); }
 .mail.check { --tone: #d08a12; --soft: var(--check-soft); }
 .mail.scam { --tone: #c8301c; --soft: var(--scam-soft); }
-.mail.spam, .mail.reading { --tone: #9a9587; --soft: var(--spam-soft); }
+.mail.due { --tone: var(--ink); --soft: var(--spam-soft); }
+.mail.spam, .mail.reading, .mail.later, .mail.declined { --tone: #9a9587; --soft: var(--spam-soft); }
 .mail { scroll-margin-block: 50px 92px; }
 .mail:hover { background: #e4e0d4; }
 .mail[aria-current="true"] { background: var(--soft); box-shadow: inset 0 0 0 2px var(--tone); }
@@ -116,7 +119,7 @@ mark.active { outline: 3px solid var(--ink); }
 .verdict.deal, .verdict.done { background: var(--deal-soft); color: var(--deal); }
 .verdict.check { background: var(--check-soft); color: var(--check); }
 .verdict.scam { background: var(--scam-soft); color: var(--scam); }
-.verdict.spam, .verdict.reading { background: var(--spam-soft); color: var(--spam); }
+.verdict.spam, .verdict.reading, .verdict.later, .verdict.declined { background: var(--spam-soft); color: var(--spam); }
 #assistant section { padding-top: 22px; }
 #assistant h3, .offer h3, .files h3 { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
 #assistant h3 label { font: inherit; }
@@ -138,6 +141,10 @@ mark.active { outline: 3px solid var(--ink); }
 .answers button { padding: 14px 8px; font-size: 17px; }
 .request { display: grid; gap: 12px; }
 #draft { min-height: 260px; resize: vertical; margin-bottom: 10px; }
+.remind summary { cursor: pointer; font-weight: 600; }
+.remind .buttons { margin-top: 10px; }
+.remind .buttons button { padding: 8px 12px; font-size: 15px; }
+.remind form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
 .correct { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
 .correct button { padding: 5px 12px; font-size: 15px; }
 

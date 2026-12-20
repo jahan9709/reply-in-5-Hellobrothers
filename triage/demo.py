@@ -16,7 +16,7 @@ from .reply import GOALS, draft_reply, fixed_reply
 from .signals import SIGNALS
 
 ROOT = Path(__file__).resolve().parent.parent
-REQUEST = "{{request}}"  # the browser puts the pay or date here
+REQUEST, CONTACT = "{{request}}", "{{contact}}"  # the browser puts what the visitor typed here
 SAMPLE_FILE = ("s11", "Nordlane_brief.pdf")
 
 
@@ -24,7 +24,9 @@ def entry(row: Saved) -> dict:
     """One email with every reply a visitor can ask for."""
     result = row.result.model_copy(deep=True, update={"saved": True})
     deal = result.decision.model_copy(update={"label": "deal"})
-    replies = {a: fixed_reply(row.email, result.terms, a, REQUEST).model_dump() for a in (*GOALS, "decline", "later")}
+    replies = {a: fixed_reply(row.email, result.terms, a, REQUEST).model_dump() for a in (*GOALS, "meeting", "call", "decline", "later")}
+    for a in ("meeting", "call"):
+        replies[f"{a}+contact"] = fixed_reply(row.email, result.terms, a, REQUEST, CONTACT).model_dump()
     if result.reply and result.reply.kind == "draft":
         replies["info"] = result.reply.model_dump()  # written by Claude in an earlier run
     locks = deal.locked_actions

@@ -15,6 +15,9 @@ from .pipeline import Result, process, recheck_files
 from .reply import Answer, Draft, Reply, draft_reply, find_problems, fixed_reply
 
 
+NEEDS_REQUEST = ("negotiate", "date", "meeting", "call")
+
+
 class Refused(ValueError):
     """The action is not allowed. The message is shown to the manager."""
 
@@ -48,7 +51,10 @@ class Item(BaseModel):
     corrected_label: Label | None = None
     verifications: list[Verification] = Field(default_factory=list)
     answer: Answer | None = None  # the manager decides first, then a reply is written
-    request: str = ""  # the pay or date the manager wants to ask for
+    request: str = ""  # the pay, date or meeting time the manager wants to ask for
+    contact: str = ""  # the meeting link or phone number the manager wants to share
+    meeting_at: float | None = None  # the proposed time. The sender has not confirmed it
+    remind_at: float | None = None  # put aside until then
     reply: Reply | None = None
     approved_at: float | None = None
     approved_text: str | None = None
@@ -157,10 +163,11 @@ class Inbox:
             self._save()
         return item.view()
 
-    def answer(self, id: str, answer: Answer | None, request: str = "") -> dict:
+    def answer(self, id: str, answer: Answer | None, request: str = "", contact: str = "",
+               meeting_at: float | None = None) -> dict:
         """What the manager decided. Only then is a reply written. None takes the answer back."""
         request = request.strip()
-        if answer in ("negotiate", "date") and not request:
+        if answer in NEEDS_REQUEST and not request:
             raise Refused("Write what you want to ask for")
         with self._lock:
             item = self._read_item(id)
@@ -168,11 +175,26 @@ class Inbox:
                 raise Refused("The reply is already approved")
             if item.label != "deal":
                 raise Refused("Only a deal gets a reply")
-            item.answer, item.request, item.reply = answer, request if answer in ("negotiate", "date") else "", None
+            talk = answer in ("meeting", "call")
+            item.answer, item.reply = answer, None
+            item.request = request if answer in NEEDS_REQUEST else ""
+            item.contact, item.meeting_at = (contact.strip(), meeting_at) if talk else ("", None)
             self._save()
         if answer:
             self._write_reply(item)
         return item.view()
+
+    def remind(self, id: str, at: float | None) -> dict:
+        """Put an email aside until `at`. None brings it back now."""
+        with self._lock:
+            item = self._read_item(id)
+            if at is not None and at <= time.time():
+                raise Refused("Choose a time in the future")
+            if item.approved_at:
+                raise Refused("This email is already answered")
+            item.remind_at = at
+            self._save()
+            return item.view()
 
     def approve(self, id: str, text: str, checked: bool) -> dict:
         """Record the approval. Edits are checked again, because people also make slips."""
@@ -182,10 +204,10 @@ class Inbox:
                 raise Refused("Only a deal with a draft can be approved")
             if not text.strip():
                 raise Refused("The reply is empty")
-            problems = find_problems(Draft(subject=item.reply.subject, body=text), item.email, item.request)
+            problems = find_problems(Draft(subject=item.reply.subject, body=text), item.email, f"{item.request}\n{item.contact}")
             if problems and not checked:
                 raise Refused("; ".join(problems))
-            item.approved_at, item.approved_text = time.time(), text
+            item.approved_at, item.approved_text, item.remind_at = time.time(), text, None
             self._save()
             return item.view()
 
@@ -196,7 +218,8 @@ class Inbox:
             for item in self._items.values():
                 item.received_at = time.time()
                 item.corrected_label = item.approved_at = item.approved_text = item.answer = item.reply = None
-                item.request = ""
+                item.request = item.contact = ""
+                item.meeting_at = item.remind_at = None
                 item.verifications = []
             with_files = [i for i in self._items.values() if i.email.files]
             for item in with_files:
@@ -238,9 +261,9 @@ class Inbox:
             decision = result.decision.model_copy(update={"label": item.label, "locked_actions": locks})
             try:
                 reply = draft_reply(item.email, decision, result.terms, [v.action for v in item.verifications],
-                                    item.answer, item.request)
+                                    item.answer, item.request, item.contact)
             except AIUnavailable:
-                reply = fixed_reply(item.email, result.terms, item.answer, item.request)
+                reply = fixed_reply(item.email, result.terms, item.answer, item.request, item.contact)
         with self._lock:
             if item.answer:  # it may have been taken back while the AI was writing
                 item.reply = reply

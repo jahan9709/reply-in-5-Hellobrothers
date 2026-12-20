@@ -2,15 +2,19 @@
 
 const TARGET_SECONDS = 5 * 60;
 const GROUPS = [
+  ["due", "Reminders"],
   ["ready", "Ready to reply"],
   ["check", "Check first"],
   ["reading", "Reading"],
+  ["later", "Reminder set"],
+  ["done", "Replied"],
+  ["declined", "Said no"],
   ["scam", "Scam"],
   ["spam", "Spam"],
-  ["done", "Approved"],
 ];
 const VERDICT = {
-  ready: "Deal.", check: "Check first.", reading: "Reading.", scam: "Scam.", spam: "Spam.", done: "Approved.",
+  ready: "Deal.", check: "Check first.", reading: "Reading.", scam: "Scam.", spam: "Spam.", done: "Replied.",
+  declined: "You said no.", later: "Later.",
 };
 const LOCKS = {
   sign_in: ["Don't sign in", "Sign-in is locked"],
@@ -26,7 +30,7 @@ const TERMS = {
   usage_rights: "Usage rights", exclusivity: "Exclusivity", payment_terms: "Paid when",
 };
 
-const FOLDABLE = ["scam", "spam"];
+const FOLDABLE = ["later", "done", "declined", "scam", "spam"];
 const state = { folded: new Set(JSON.parse(localStorage.getItem("folded") ?? "[]")), items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, shown: "" };
 const $ = (id) => document.getElementById(id);
 const small = matchMedia("(max-width: 1149px)");  // docked next to an email app: list first, details on click
@@ -54,9 +58,18 @@ async function api(path, body) {
   return data;
 }
 
-// What a manager should do with an email, from its label and open questions.
+const serverNow = () => Date.now() / 1000 + state.offset;
+const saidNo = (item) => ["decline", "later"].includes(item.answer);
+
+// Where an email belongs: answered, put aside, or waiting for the manager.
 function groupOf(item) {
-  if (item.approved_at) return "done";
+  if (item.approved_at) return saidNo(item) ? "declined" : "done";
+  if (item.remind_at) return item.remind_at > serverNow() ? "later" : "due";
+  return taskOf(item);
+}
+
+// What a manager should do with an email, from its label and open questions.
+function taskOf(item) {
   if (!item.result) return "reading";
   if (!item.result.decision) return "check";
   if (item.label === "scam") return "scam";
@@ -68,7 +81,7 @@ function groupOf(item) {
 
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 const isDeal = (item) => Boolean(item.result?.decision) && item.label === "deal";
-const waited = (item) => Math.max(0, (item.approved_at ?? Date.now() / 1000 + state.offset) - item.received_at);
+const waited = (item) => Math.max(0, (item.approved_at ?? serverNow()) - item.received_at);
 
 // A scam is listed under its sender, so a real brand is never shown as the scammer.
 function nameOf(item, group) {
@@ -101,6 +114,8 @@ const CATCH = {
 
 // What they want, what they pay, and what is wrong with it: [label, text] for each line.
 function summaryOf(item, group) {
+  if (group === "due") return summaryOf(item, taskOf(item));
+  if (group === "later") return [...summaryOf(item, taskOf(item)).slice(0, 2), ["Back", when(item.remind_at)]];
   const result = item.result;
   if (!result) return [["", "Reading it"]];
   if (!result.decision) return [["", "Could not be read. Read it yourself."]];
@@ -117,7 +132,10 @@ function summaryOf(item, group) {
     const finding = (group === "scam" && strong) || findings[0];
     const problem = finding ? CATCH[finding.code] ?? state.signals[finding.code].title.toLowerCase() : reasons[0]?.toLowerCase();
     if (problem) lines.push([group === "scam" ? "Scam" : "Check", problem]);
-  } else if (deadline) lines.push(["Due", deadline]);
+  } else if (item.approved_at && item.meeting_at) lines.push([ANSWERS[item.answer], when(item.meeting_at)]);
+  else if (item.approved_at) lines.push(["You", ANSWERS[item.answer] ?? "Replied"]);
+  else if (deadline) lines.push(["Due", deadline]);
+  if (pastWith(item).some(saidNo) && !item.approved_at) lines.push(["Before", "you said no to this sender"]);
   return lines;
 }
 
@@ -143,7 +161,7 @@ function renderList() {
       class: `mail ${key}`, "aria-current": String(item.email.id === state.selected), onclick: () => select(item.email.id),
     },
       el("strong", {}, nameOf(item, key)),
-      ["ready", "check", "done", "reading"].includes(key)
+      ["due", "ready", "check", "done", "declined", "reading"].includes(key)
         ? el("span", { class: "clock", "data-id": item.email.id, title: "Time since it arrived" }) : el("span"),
       ...summaryOf(item, key).map(([label, text]) =>
         el("span", { class: ["Scam", "Check"].includes(label) ? "gist problem" : "gist", title: text }, label && el("b", {}, `${label}: `), text)),
@@ -154,6 +172,13 @@ function renderList() {
 }
 
 function tick() {
+  const places = JSON.stringify(state.items.map(groupOf));
+  if (state.places && places !== state.places) {  // a reminder came due
+    state.places = places;
+    render();
+    return;
+  }
+  state.places = places;
   for (const node of document.querySelectorAll(".clock[data-id]")) {
     const item = state.items.find((i) => i.email.id === node.dataset.id);
     if (!item) continue;
@@ -188,6 +213,24 @@ function marked(text, findings) {
 }
 const kind = (finding) => state.signals[finding.code].kind;
 
+const when = (seconds) => new Date(seconds * 1000).toLocaleString("en-US", {
+  weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+// Answered emails from exactly the same address, oldest first.
+const pastWith = (item) => state.items.filter((other) => other !== item && other.approved_at
+  && other.received_at <= item.received_at && other.email.from_email.toLowerCase() === item.email.from_email.toLowerCase());
+
+const said = (ours, name, text, findings = []) => el("div", { class: ours ? "said ours" : "said" },
+  el("strong", {}, name), el("p", {}, ...marked(text, findings)));
+
+// Every earlier answer to this sender, also a no. After a yes the conversation itself is shown instead.
+function renderPast(item) {
+  return pastWith(item).filter((other) => saidNo(other) || !item.email.earlier).map((other) =>
+    el("details", { class: "history", open: saidNo(other) },
+      el("summary", {}, `${when(other.approved_at)}: ${saidNo(other) ? "you said no" : "you replied"} (${ANSWERS[other.answer] ?? "reply"})`),
+      said(false, other.email.from_name || "Sender", other.email.body), said(true, "You", other.approved_text)));
+}
+
 // What was said before, oldest first, above the new message.
 function renderHistory(email, findings) {
   if (!email.earlier) return [];
@@ -195,8 +238,7 @@ function renderHistory(email, findings) {
   return [el("details", { class: "history", open: true },
     el("summary", {}, count ? `Conversation so far (${count})` : "Conversation so far"),
     ...(count
-      ? email.history.map((m) => el("div", { class: m.ours ? "said ours" : "said" },
-        el("strong", {}, m.ours ? "You" : m.name || "Sender"), el("p", {}, ...marked(m.text, findings))))
+      ? email.history.map((m) => said(m.ours, m.ours ? "You" : m.name || "Sender", m.text, findings))
       : [el("div", { class: "said" }, el("p", {}, ...marked(email.earlier, findings)))])),
   el("h3", { class: "new-message" }, "New message")];
 }
@@ -212,8 +254,10 @@ function renderEmail(item) {
       email.creator.followers ? `, ${email.creator.followers.toLocaleString("en-US")} followers` : ""),
     email.reply_to && email.reply_to !== email.from_email
       ? el("p", { class: "quiet" }, "Replies go to ", ...marked(email.reply_to, findings)) : null,
+    ...renderPast(item),
     ...renderHistory(email, findings),
     el("p", { class: "text" }, ...marked(email.body, findings)),
+    item.approved_at ? el("div", { class: "history" }, said(true, `You, ${when(item.approved_at)}`, item.approved_text)) : null,
     ...(email.links.length ? [el("details", { open: true }, el("summary", {}, "Where the links go"),
       ...email.links.map((link) => el("p", { class: "link" }, `${link.text || "Picture"}: `, ...marked(link.url, findings))))] : []),
     ...(email.hidden_text ? [el("details", { open: true }, el("summary", {}, "Text the reader cannot see"),
@@ -282,15 +326,16 @@ function pointTo(code, quote) {
 
 function explain(item, group) {
   const seconds = item.result?.seconds;
-  if (group === "done") return `Reply approved ${clock(waited(item))} after the email arrived.`;
+  if (group === "done" || group === "declined") return `Reply approved ${clock(waited(item))} after the email arrived.`;
+  if (group === "later") return `It comes back ${when(item.remind_at)}.`;
   if (group === "reading") return "This takes a few seconds.";
   if (!item.result.decision) return `The email could not be read by ${item.result.read_by}. Read it yourself.`;
-  const when = item.result.saved ? " Saved result from an earlier run." : "";
-  if (group === "scam") return `Do not reply.${when}`;
-  if (group === "spam") return `No reply needed.${when}`;
-  if (group === "check") return (item.email.continues_deal ? "You said yes to this sender before, but something needs a check." : item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.") + when;
+  const savedNote = item.result.saved ? " Saved result from an earlier run." : "";
+  if (group === "scam") return `Do not reply.${savedNote}`;
+  if (group === "spam") return `No reply needed.${savedNote}`;
+  if (group === "check") return (item.email.continues_deal ? "You said yes to this sender before, but something needs a check." : item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.") + savedNote;
   if (item.email.continues_deal) return "You said yes to this sender before. This is their next message.";
-  if (when) return `Saved result from an earlier run. ${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
+  if (savedNote) return `Saved result from an earlier run. ${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
   return `${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
 }
 
@@ -334,6 +379,7 @@ function renderTerms(terms) {
 }
 
 const ANSWERS = {
+  meeting: "Video meeting", call: "Phone call",
   go_ahead: "Go ahead", info: "More info", negotiate: "Negotiate pay", date: "Change the date",
   decline: "Just no", later: "Maybe later",
 };
@@ -342,13 +388,75 @@ const REQUESTS = {
   date: ["What date would work?", "the first week of March"],
 };
 
+const TALKS = {
+  meeting: ["Meeting link", "https://meet.google.com/...", "Leave it empty to ask them for a link."],
+  call: ["Your phone number", "+82 10 ...", "Leave it empty to ask for their number."],
+};
+
+// A time, and the link or number to share. These are put into the reply exactly as typed.
+function renderTalk(item, kind, send, error, back) {
+  const [name, example, hint] = TALKS[kind];
+  const time = el("input", { type: "datetime-local", name: "time", required: true, min: localTime(new Date()) });
+  const contact = el("input", { name: "contact", type: kind === "meeting" ? "url" : "tel", maxLength: 300, placeholder: example, autocomplete: "off" });
+  return el("section", {}, el("h3", {}, ANSWERS[kind]),
+    el("form", { class: "request", onsubmit: (event) => {
+      event.preventDefault();
+      const at = new Date(time.value);
+      const text = at.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+      send(event.submitter, kind, text, { contact: contact.value, meeting_at: at.getTime() / 1000 });
+    } },
+      el("label", {}, "When?", time), el("label", {}, name, contact), el("p", { class: "quiet" }, hint), error,
+      el("div", { class: "buttons" }, el("button", { class: "main-button" }, "Write the reply"), el("button", { type: "button", onclick: back }, "Back"))));
+}
+
+const localTime = (date) => new Date(date - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
+// A calendar file, so the proposed time is not forgotten. Nothing is sent to a calendar service.
+function saveToCalendar(item) {
+  const stamp = (seconds) => new Date(seconds * 1000).toISOString().replace(/[-:]|\.\d+/g, "");
+  const clean = (text) => text.replace(/[\\;,]/g, "\\$&").replace(/\s*\n\s*/g, " ");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Reply in 5//EN", "BEGIN:VEVENT", `UID:${item.email.id}@reply-in-5`,
+    `DTSTAMP:${stamp(Date.now() / 1000)}`, `DTSTART:${stamp(item.meeting_at)}`, `DTEND:${stamp(item.meeting_at + 1800)}`, "STATUS:TENTATIVE",
+    `SUMMARY:${clean(`${ANSWERS[item.answer]} with ${nameOf(item)} (not confirmed yet)`)}`, ...(item.contact ? [`LOCATION:${clean(item.contact)}`] : []),
+    "END:VEVENT", "END:VCALENDAR"];
+  const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
+  el("a", { href: url, download: "meeting.ics" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+// Put an email aside and get it back at the chosen time.
+function renderReminder(item) {
+  if (item.approved_at || !item.result || item.label === "scam") return null;
+  const error = el("p", { class: "error", role: "alert" });
+  const set = (button, at) => act(button, error, () => api(`emails/${item.email.id}/remind`, { at }));
+  if (item.remind_at) {
+    const due = item.remind_at <= serverNow();
+    return el("section", {}, el("h3", {}, "Reminder"),
+      el("p", {}, due ? "You asked to see this email again now." : `Set for ${when(item.remind_at)}.`), error,
+      el("div", { class: "buttons", style: "margin-top: 8px" }, el("button", { onclick: (e) => set(e.target, null) }, due ? "Done, remove reminder" : "Bring it back now")));
+  }
+  const inHours = (hours) => serverNow() + hours * 3600;
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(9, 0, 0, 0);
+  const time = el("input", { type: "datetime-local", required: true, min: localTime(new Date()), "aria-label": "Another time" });
+  return el("section", {}, el("details", { class: "remind" }, el("summary", {}, "Remind me later"),
+    el("div", { class: "buttons" },
+      el("button", { onclick: (e) => set(e.target, inHours(1)) }, "In 1 hour"),
+      el("button", { onclick: (e) => set(e.target, inHours(3)) }, "In 3 hours"),
+      el("button", { onclick: (e) => set(e.target, tomorrow.getTime() / 1000) }, "Tomorrow 9 AM")),
+    el("form", { onsubmit: (event) => { event.preventDefault(); set(event.submitter, new Date(time.value).getTime() / 1000); } },
+      time, el("button", {}, "Set")), error));
+}
+
 // Yes or no first, then what kind. Nothing is written before that.
 function renderQuestion(item, send, error) {
   const id = item.email.id;
   const step = state.steps[id];
   const go = (next) => () => { if (next) state.steps[id] = next; else delete state.steps[id]; render(); };
+  if (TALKS[step]) return renderTalk(item, step, send, error, go("yes"));
   const back = (to) => el("button", { onclick: go(to) }, "Back");
-  const choice = (key) => el("button", { onclick: REQUESTS[key] ? go(key) : (event) => send(event.target, key) }, ANSWERS[key]);
+  const choice = (key) => el("button", { onclick: REQUESTS[key] || TALKS[key] ? go(key) : (event) => send(event.target, key) }, ANSWERS[key]);
 
   if (REQUESTS[step]) {
     const [question, example] = REQUESTS[step];
@@ -360,7 +468,7 @@ function renderQuestion(item, send, error) {
         el("div", { class: "buttons" }, el("button", { class: "main-button" }, "Write the reply"), back("yes"))));
   }
   if (step === "yes") return el("section", {}, el("h3", {}, "Yes. What do you want to say?"),
-    el("div", { class: "answers" }, ["go_ahead", "info", "negotiate", "date"].map(choice)), error, back());
+    el("div", { class: "answers" }, ["go_ahead", "info", "negotiate", "date", "meeting", "call"].map(choice)), error, back());
   if (step === "no") return el("section", {}, el("h3", {}, "No. What do you want to say?"),
     el("div", { class: "answers" }, ["decline", "later"].map(choice)), error, back());
 
@@ -374,10 +482,13 @@ function renderQuestion(item, send, error) {
 
 function renderReply(item) {
   const id = item.email.id;
-  if (item.approved_at) return el("section", {}, el("h3", {}, "Approved reply"), el("p", { class: "lock done", style: "white-space: pre-wrap" }, item.approved_text));
+  if (item.approved_at) return el("section", {}, el("h3", {}, `Your reply: ${ANSWERS[item.answer] ?? "approved"}`),
+    el("p", { class: "lock done", style: "white-space: pre-wrap" }, item.approved_text),
+    item.meeting_at ? el("div", { class: "buttons", style: "margin-top: 10px" }, el("button", { onclick: () => saveToCalendar(item) }, "Save to calendar"),
+      el("span", { class: "quiet" }, `${when(item.meeting_at)}, not confirmed yet.`)) : null);
   const error = el("p", { class: "error", role: "alert" });
-  const send = (button, value, request = "") => {
-    act(button, error, () => api(`emails/${id}/answer`, { answer: value, request }), () => { delete state.edits[id]; delete state.steps[id]; });
+  const send = (button, value, request = "", talk = {}) => {
+    act(button, error, () => api(`emails/${id}/answer`, { answer: value, request, ...talk }), () => { delete state.edits[id]; delete state.steps[id]; });
   };
   const changeAnswer = el("button", { onclick: (event) => send(event.target, null) }, "Change answer");
   const reply = item.reply;
@@ -414,7 +525,8 @@ function renderCorrection(item) {
 }
 
 function renderAssistant(item) {
-  const group = groupOf(item);
+  const place = groupOf(item);
+  const group = place === "due" ? taskOf(item) : place;
   const decision = item.result?.decision;
   const deal = isDeal(item);
   $("assistant").replaceChildren(...[
@@ -429,6 +541,7 @@ function renderAssistant(item) {
     deal && renderLocks(item),
     deal && renderReply(item),
     deal && renderTerms(item.result.terms),  // only visible while the email is hidden
+    renderReminder(item),
     renderCorrection(item),
   ].filter(Boolean));
 }

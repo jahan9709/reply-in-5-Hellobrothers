@@ -66,6 +66,12 @@ class LabelRequest(BaseModel):
 class AnswerRequest(BaseModel):
     answer: Answer | None
     request: str = Field("", max_length=100)
+    contact: str = Field("", max_length=300)
+    meeting_at: float | None = None
+
+
+class RemindRequest(BaseModel):
+    at: float | None
 
 
 class FeedRequest(BaseModel):
@@ -139,7 +145,12 @@ def correct_label(id: str, request: LabelRequest):
 
 @app.post("/api/emails/{id}/answer")
 def answer(id: str, request: AnswerRequest):
-    return inbox.answer(id, request.answer, request.request)
+    return inbox.answer(id, request.answer, request.request, request.contact, request.meeting_at)
+
+
+@app.post("/api/emails/{id}/remind")
+def remind(id: str, request: RemindRequest):
+    return inbox.remind(id, request.at)
 
 
 @app.post("/api/emails/{id}/approve")

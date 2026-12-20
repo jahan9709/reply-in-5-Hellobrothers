@@ -13,7 +13,7 @@ Built for OVO Hack 48, track "Reply in 5 minutes".
 2. **Code** checks that the quotes are real, and inspects domains, attachments and pay.
 3. **Code** applies fixed rules: `deal`, `spam` or `scam`. Same evidence, same answer.
 4. **Code** locks risky actions (sign in, open a file, pay, share bank details), even on a deal.
-5. **The manager** says yes or no to a deal. Nothing is written before that. Yes leads to go ahead, more info, negotiate pay or change the date, and **the AI** drafts that reply. The manager types the pay or date, and the AI may not change it. No leads to a polite no or "maybe later", both fixed text. Drafts with numbers or links that are not in the email are flagged.
+5. **The manager** says yes or no to a deal. Nothing is written before that. Yes leads to go ahead, more info, negotiate pay or change the date, and **the AI** drafts that reply. It can also lead to a video meeting or a phone call, in fixed text. The manager types the pay or date, and the AI may not change it. No leads to a polite no or "maybe later", both fixed text. Drafts with numbers or links that are not in the email are flagged.
 6. **A person** approves. The app cannot send email, open links or run files.
 
 If a scam signal cannot be proven, the email goes to a person. It never becomes a deal.
@@ -38,6 +38,9 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
 - **Start** makes a new practice email arrive every 8 seconds until **Stop**. Open the page with `?demo` for a **Start over** button that resets everything.
 - **Earlier messages** can be added to a new email. They matter: a passport request from a stranger is a scam, but in a real conversation it is locked and checked first.
+- **Remind me later** puts an email aside and brings it back to the top at the chosen time.
+- **Video meeting** and **Phone call** propose a time and share a link or number, or ask for theirs. No AI writes these, so the time, link and number stay exact. They are not shared while something is locked. The proposed time can be saved as a calendar file.
+- **Said no** keeps every refusal. When that sender writes again, the old offer and the refusal are shown above the new email.
 - **Conversations continue.** When a sender we said yes to writes again, the email stays a deal, the conversation so far is shown above it, and the reply picks up from there. The address must be exactly the same, and scam signs still win: a known sender can be hacked.
 - **Original email file (.eml)** checks the most: the reply address, where each link really goes, hidden text, attachments and the SPF, DKIM and DMARC results. Typed-in text has none of that, so those checks are skipped. Try `data/files/Copperpan_original.eml`.
 - **Check a file safely** takes the text and links out of a PDF, Word or text file in a separate process and reads them with the email. Programs, macros and scripts are flagged. Locked archives and pictures are reported as not checked, never as fine. Try it with `data/files/Nordlane_brief.pdf`.

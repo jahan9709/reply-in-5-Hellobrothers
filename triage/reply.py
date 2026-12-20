@@ -10,7 +10,7 @@ from .ai import ask
 from .evidence import normalize
 from .models import Decision, DealTerms, Email
 
-Answer = Literal["go_ahead", "info", "negotiate", "date", "decline", "later"]
+Answer = Literal["go_ahead", "info", "negotiate", "date", "meeting", "call", "decline", "later"]
 
 # What the manager chose, told to the AI in one sentence. A plain no and "maybe later" need no AI.
 GOALS = {
@@ -126,7 +126,8 @@ def _subject(email: Email) -> str:
     return email.subject if email.subject.lower().startswith("re:") else f"Re: {email.subject}"
 
 
-def fixed_reply(email: Email, terms: DealTerms, answer: Answer = "info", request: str = "") -> Reply:
+def fixed_reply(email: Email, terms: DealTerms, answer: Answer = "info", request: str = "",
+                contact: str = "") -> Reply:
     """A reply without AI: always for a no, and for the rest when no AI can be reached."""
     name = email.from_name.split()[0] if email.from_name else "there"
     creator = email.creator.name.split()[0] if email.creator.name else "us"
@@ -143,18 +144,22 @@ def fixed_reply(email: Email, terms: DealTerms, answer: Answer = "info", request
                      "If that works for you, please send the updated terms for us to review.",
         "date": f"{thanks} We're interested, but the timing doesn't work for us. Would {request} be possible instead?\n\n"
                 "If so, please send the updated terms for us to review.",
+        "meeting": f"{thanks} We'd like to talk it through. Would {request} work for a video call?\n\n"
+                   + (f"Here is the link: {contact}" if contact else "If so, please send us a meeting link."),
+        "call": f"{thanks} We'd like to talk it through. Would {request} work for a phone call?\n\n"
+                + (f"You can reach us at {contact}." if contact else "If so, which number should we call?"),
         "decline": f"Thank you for thinking of {creator}{f' for {terms.brand}' if terms.brand else ''}. "
                    "We're going to pass on this one.\n\nWe appreciate you getting in touch and wish you all the best with it.",
         "later": f"Thank you for thinking of {creator}{f' for {terms.brand}' if terms.brand else ''}. "
                  "This isn't the right time for us, so we'll pass for now.\n\n"
                  "We'd be happy to hear from you again about future projects.",
     }[answer]
-    kind = "fixed" if answer in ("decline", "later") else "basic"
+    kind = "fixed" if answer in ("decline", "later", "meeting", "call") else "basic"
     return Reply(kind=kind, subject=_subject(email), body=f"Hi {name},\n\n{text}\n\nBest,\n[Manager name]")
 
 
 def draft_reply(email: Email, decision: Decision, terms: DealTerms, verified: list[str] | None = None,
-                answer: Answer = "info", request: str = "") -> Reply | None:
+                answer: Answer = "info", request: str = "", contact: str = "") -> Reply | None:
     """Scams and spam get no reply. While an action is locked, every yes gets a fixed verification note."""
     if decision.label != "deal":
         return None
@@ -163,6 +168,8 @@ def draft_reply(email: Email, decision: Decision, terms: DealTerms, verified: li
     subject = _subject(email)
     if decision.locked_actions:
         return Reply(kind="verify", subject=subject, body=_verify_note(email, decision, terms))
+    if answer in ("meeting", "call"):  # a time, a link or a number must be exact, so no AI writes it
+        return fixed_reply(email, terms, answer, request, contact)
 
     content = {"goal": GOALS[answer], "manager_request": request, "email": email.for_ai(),
                "missing_terms": terms.missing(), "already_verified_by_manager": verified or []}
