@@ -85,6 +85,14 @@ def test_every_saved_email_has_a_result():
     assert len(rows) == 112 and all(row.result.decision for row in rows.values())
 
 
+def test_sample_conversations_show_every_case(box):
+    box.put(module.load_conversations(ROOT / "data" / "conversations.jsonl"))
+    items = {i["email"]["id"]: i for i in box.view()}
+    assert len(items["c2"]["email"]["history"]) == 1 and not items["c1"]["approved_at"]  # wrote twice, no answer yet
+    assert items["c3"]["answer"] == "decline" and not items["c4"]["email"]["continues_deal"]
+    assert items["c5"]["approved_at"] < items["c6"]["received_at"] and items["c6"]["email"]["continues_deal"]
+
+
 def test_online_demo_is_up_to_date_and_has_no_key_or_gmail(tmp_path):
     from triage.demo import build
 

@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from .eml import read_eml
 from .feed import Feed, PracticeEmails
 from .gmail import PREFIX, GmailEmails, GmailProblem
-from .inbox import Inbox, Refused, load_saved
+from .inbox import Inbox, Refused, load_conversations, load_saved
 from .models import Creator, Email, Label
 from .reply import Answer
 from .signals import SIGNALS
@@ -168,6 +168,7 @@ def restart():
     for email in samples.values():
         if email.id not in present:
             inbox.add(email)
+    inbox.put(load_conversations(ROOT / "data" / "conversations.jsonl"))
     return inbox.view()
 
 

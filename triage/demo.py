@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .feed import PracticeEmails
 from .files import inspect
-from .inbox import Item, Saved, load_saved
+from .inbox import Item, Saved, load_conversations, load_saved
 from .pipeline import recheck_files
 from .reply import GOALS, draft_reply, fixed_reply
 from .signals import SIGNALS
@@ -40,6 +40,14 @@ def entry(row: Saved) -> dict:
     return {"item": item, "replies": replies, "verify": verify}
 
 
+def conversation(item: Item) -> dict:
+    """An email from a sender who wrote twice, with what was already answered."""
+    made = entry(Saved(email=item.email, result=item.result))
+    result = made["item"]["result"]
+    made["item"] = item.view() | {"result": result}
+    return made
+
+
 def build(out: Path) -> None:
     saved = load_saved(ROOT / "data" / "saved_results.jsonl")
     samples = [json.loads(line)["id"] for line in (ROOT / "data" / "samples.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -55,7 +63,8 @@ def build(out: Path) -> None:
     with_file = entry(Saved(email=checked, result=recheck_files(checked, row.result)))
     data = {
         "signals": {code: {"title": s.title, "kind": s.kind.value} for code, s in SIGNALS.items()},
-        "samples": [entry(saved[id]) for id in samples],
+        "samples": [entry(saved[id]) for id in samples]
+                   + [conversation(item) for item in load_conversations(ROOT / "data" / "conversations.jsonl")],
         "practice": [entry(saved[email.id]) for email in practice._emails],
         "checked": {id: with_file},
     }

@@ -14,7 +14,8 @@ window.demoBackend = (() => {
 
   function arrive(entry) {
     const copy = structuredClone(entry);
-    copy.item.received_at = now();
+    copy.item.received_at += now();  // saved as seconds before now
+    if (copy.item.approved_at) copy.item.approved_at += now();
     entries.set(copy.item.email.id, copy);
   }
 
@@ -33,6 +34,19 @@ window.demoBackend = (() => {
     const reply = ["decline", "later"].includes(item.answer) || !item.open_locks.length
       ? entry.replies[item.contact ? `${item.answer}+contact` : item.answer] : entry.verify[item.open_locks.join(",")];
     item.reply = { ...reply, body: reply.body.replace("{{request}}", () => item.request).replace("{{contact}}", () => item.contact) };
+  }
+
+  // An answer to an earlier email goes into the conversation of the emails that came after it.
+  function addToLaterEmails(answered) {
+    for (const { item } of entries.values()) {
+      const { email } = item;
+      const at = email.history.findIndex((m) => !m.ours && m.text === answered.email.body);
+      if (item === answered || item.approved_at || at < 0 || email.from_email !== answered.email.from_email) continue;
+      email.history.splice(at + 1, 0, { ours: true, name: "", text: answered.approved_text });
+      email.earlier = email.history.map((m) => `${m.ours ? "Manager (us)" : m.name || "Sender"}: ${m.text}`).join("\n\n");
+      email.continues_deal ||= !["decline", "later"].includes(answered.answer);
+      Object.assign(item, { answer: null, reply: null });
+    }
   }
 
   const actions = {
@@ -64,6 +78,7 @@ window.demoBackend = (() => {
       const added = [...figures(text)].filter((n) => !known.has(n));
       if (added.length && !checked) throw new Error(added.map((n) => `Number not in the email: ${n}`).join("; "));
       Object.assign(item, { approved_at: now(), approved_text: text, remind_at: null });
+      addToLaterEmails(item);
     },
     remind({ item }, { at }) {
       if (at !== null && at <= now()) throw new Error("Choose a time in the future");

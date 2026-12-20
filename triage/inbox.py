@@ -75,6 +75,11 @@ class Item(BaseModel):
         return self.model_dump() | {"label": self.label, "open_locks": self.open_locks()}
 
 
+def load_conversations(file: Path) -> list[Item]:
+    """Made-up senders who wrote twice. Their times are saved as seconds before now."""
+    return [Item.model_validate_json(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
 class Inbox:
     def __init__(self, store: Path, seed: Path | None = None, saved: dict[str, Saved] | None = None):
         self._store = store
@@ -254,6 +259,18 @@ class Inbox:
             if item.result is None:
                 self._pool.submit(self._process, item.email.id)
         return self.view()
+
+    def put(self, items: list[Item]) -> None:
+        """Place finished sample conversations in the inbox, as if they happened just before now."""
+        with self._lock:
+            senders = {item.email.from_email for item in items}
+            self._items = {id: item for id, item in self._items.items() if item.email.from_email not in senders}
+            for item in items:
+                item = item.model_copy(deep=True)
+                item.received_at += time.time()
+                item.approved_at = item.approved_at and item.approved_at + time.time()
+                self._items[item.email.id] = item
+            self._save()
 
     def _read_item(self, id: str) -> Item:
         item = self._items[id]
