@@ -26,7 +26,7 @@ app = FastAPI(title="Reply in 5")
 SEED = ROOT / "data" / "samples.jsonl"
 saved = load_saved(ROOT / "data" / "saved_results.jsonl")
 inbox = Inbox(store=ROOT / "out" / "inbox.json", seed=SEED, saved=saved)
-samples = {Email.model_validate_json(line).id for line in SEED.read_text(encoding="utf-8").splitlines()}
+samples = {email.id: email for email in map(Email.model_validate_json, SEED.read_text(encoding="utf-8").splitlines())}
 practice = PracticeEmails(inbox, [row.email for id, row in saved.items() if id not in samples])
 feed = Feed(inbox, practice)
 gmail = GmailEmails(inbox, ROOT / "out", Creator(name="Mia Torres", platform="YouTube", niche="home cooking", followers=84_000))
@@ -152,7 +152,12 @@ def restart():
     feed.stop()
     gmail_feed.stop()
     from_gmail = {item["email"]["id"] for item in inbox.view() if item["email"]["id"].startswith(PREFIX)}
-    return inbox.restart(remove=practice.ids | from_gmail)
+    inbox.restart(remove=practice.ids | from_gmail)
+    present = {item["email"]["id"] for item in inbox.view()}
+    for email in samples.values():
+        if email.id not in present:
+            inbox.add(email)
+    return inbox.view()
 
 
 @app.post("/api/feed")

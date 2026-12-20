@@ -148,7 +148,7 @@ function renderList() {
         el("span", { class: ["Scam", "Check"].includes(label) ? "gist problem" : "gist", title: text }, label && el("b", {}, `${label}: `), text)),
     )),
   ]);
-  $("list").replaceChildren(...nodes.flat(2));
+  $("list").replaceChildren(...(state.items.length ? nodes.flat(2) : [el("p", { class: "quiet empty" }, "No emails yet.")]));
   tick();
 }
 
@@ -458,7 +458,11 @@ function render() {
   renderList();
   const item = state.items.find((i) => i.email.id === state.selected);
   document.body.classList.toggle("open", Boolean(item));
-  if (!item) return;
+  if (!item) {
+    $("email").replaceChildren(el("p", { class: "quiet" }, "New emails show up here."));
+    $("assistant").replaceChildren();
+    return;
+  }
   renderEmail(item);
   renderAssistant(item);
 }

@@ -46,6 +46,7 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 /* Scams and spam stay in view at the bottom of a long list. */
 #list h2.scam, #list h2.spam { position: sticky; z-index: 1; top: 0; bottom: 0; height: 42px; padding-block: 8px; background: var(--page); border-top: 1px solid var(--line); }
 #list h2.scam:has(~ h2.spam) { bottom: 42px; }
+.empty { padding: 18px 20px; }
 #list h2 { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 18px 20px 8px; display: flex; align-items: center; gap: 8px; }
 #list h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
 .fold { flex: 1; display: flex; justify-content: space-between; padding: 2px 0; border: 0; border-radius: 4px; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; }
