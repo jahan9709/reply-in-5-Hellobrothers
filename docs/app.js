@@ -388,24 +388,29 @@ const REQUESTS = {
   date: ["What date would work?", "the first week of March"],
 };
 
+// The samples are reserved for examples, so they can never reach a real person.
 const TALKS = {
-  meeting: ["Meeting link", "https://meet.google.com/...", "Leave it empty to ask them for a link."],
-  call: ["Your phone number", "+82 10 ...", "Leave it empty to ask for their number."],
+  meeting: ["Meeting link", "https://meet.example/mia-torres", "Leave it empty to ask them for a link."],
+  call: ["Your phone number", "+1 202-555-0142", "Leave it empty to ask for their number."],
 };
 
 // A time, and the link or number to share. These are put into the reply exactly as typed.
 function renderTalk(item, kind, send, error, back) {
-  const [name, example, hint] = TALKS[kind];
+  const [name, sample, hint] = TALKS[kind];
   const time = el("input", { type: "datetime-local", name: "time", required: true, min: localTime(new Date()) });
-  const contact = el("input", { name: "contact", type: kind === "meeting" ? "url" : "tel", maxLength: 300, placeholder: example, autocomplete: "off" });
+  const contact = el("input", { name: "contact", type: kind === "meeting" ? "url" : "tel", maxLength: 300, autocomplete: "off",
+    value: localStorage.getItem(`contact-${kind}`) ?? sample, oninput: () => { note.textContent = noteFor(); } });
+  const noteFor = () => contact.value === sample ? `This is a made-up sample. Put in your own once and it is remembered. ${hint}` : hint;
+  const note = el("p", { class: "quiet" }, noteFor());
   return el("section", {}, el("h3", {}, ANSWERS[kind]),
     el("form", { class: "request", onsubmit: (event) => {
       event.preventDefault();
       const at = new Date(time.value);
       const text = at.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+      if (contact.value) localStorage.setItem(`contact-${kind}`, contact.value);
       send(event.submitter, kind, text, { contact: contact.value, meeting_at: at.getTime() / 1000 });
     } },
-      el("label", {}, "When?", time), el("label", {}, name, contact), el("p", { class: "quiet" }, hint), error,
+      el("label", {}, "When?", time), el("label", {}, name, contact), note, error,
       el("div", { class: "buttons" }, el("button", { class: "main-button" }, "Write the reply"), el("button", { type: "button", onclick: back }, "Back"))));
 }
 
