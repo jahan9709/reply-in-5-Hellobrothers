@@ -156,12 +156,12 @@ function groupTitle(key, text) {
 }
 
 // An unanswered email is shown inside the next one from the same sender, not as a second row.
-const isInsideNewer = (item) => !item.approved_at && !item.remind_at && state.items.some((newer) => newer !== item
+const newerThan = (item) => item.approved_at || item.remind_at ? undefined : state.items.findLast((newer) => newer !== item
   && newer.received_at > item.received_at && newer.email.from_email.toLowerCase() === item.email.from_email.toLowerCase()
   && newer.email.history.some((m) => !m.ours && m.text === item.email.body));
 
 function renderList() {
-  const groups = Object.groupBy(state.items.filter((item) => !isInsideNewer(item)), groupOf);
+  const groups = Object.groupBy(state.items.filter((item) => !newerThan(item)), groupOf);
   const nodes = GROUPS.filter(([key]) => groups[key]).map(([key, title]) => [
     groupTitle(key, `${title} (${groups[key].length})`),
     state.folded.has(key) ? [] : groups[key].map((item) => el("button", {
@@ -609,9 +609,11 @@ async function refresh(force = false) {
   const before = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
   state.shown = text;
   state.items = data.items.toSorted((a, b) => a.received_at - b.received_at);
-  if (!small.matches && !state.items.some((i) => i.email.id === state.selected)) {
+  const selected = state.items.find((i) => i.email.id === state.selected);
+  if (selected) state.selected = (newerThan(selected) ?? selected).email.id;
+  if (!small.matches && !selected) {
     const order = GROUPS.map(([key]) => key);
-    state.selected = state.items.toSorted((a, b) => order.indexOf(groupOf(a)) - order.indexOf(groupOf(b)))[0]?.email.id;
+    state.selected = state.items.filter((item) => !newerThan(item)).toSorted((a, b) => order.indexOf(groupOf(a)) - order.indexOf(groupOf(b)))[0]?.email.id;
   }
   const after = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
   if (force || before !== after) render(); else renderList();
