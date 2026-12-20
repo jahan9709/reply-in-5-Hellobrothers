@@ -1,7 +1,7 @@
 // The online demo. It stands in for the server: saved results only, no AI, nothing leaves the browser.
 // docs/data.json is made by `python -m triage.demo` with the same code as the real app.
 window.demoBackend = (() => {
-  const wait = () => 3000 + Math.random() * 3000;
+  const SECONDS = 8;
   const loading = fetch("data.json").then((r) => r.json());
   const entries = new Map();
   let data, timer = null;
@@ -17,19 +17,15 @@ window.demoBackend = (() => {
     copy.item.received_at += now();  // saved as seconds before now
     if (copy.item.approved_at) copy.item.approved_at += now();
     entries.set(copy.item.email.id, copy);
-    // Answers given before this email came in belong in its conversation.
-    for (const { item } of entries.values()) if (item.approved_at) addToLaterEmails(item);
   }
 
   function next() {
-    const entry = data.arriving.find((e) => !entries.has(e.item.email.id));
-    if (!entry) return stop();
-    arrive(entry);
-    timer = setTimeout(next, wait());
+    const entry = data.practice.find((e) => !entries.has(e.item.email.id));
+    if (entry) arrive(entry); else stop();
   }
 
   function stop() {
-    clearTimeout(timer);
+    clearInterval(timer);
     timer = null;
   }
 
@@ -45,8 +41,7 @@ window.demoBackend = (() => {
     for (const { item } of entries.values()) {
       const { email } = item;
       const at = email.history.findIndex((m) => !m.ours && m.text === answered.email.body);
-      if (item === answered || item.approved_at || at < 0 || email.history[at + 1]?.ours
-        || email.from_email !== answered.email.from_email) continue;
+      if (item === answered || item.approved_at || at < 0 || email.from_email !== answered.email.from_email) continue;
       email.history.splice(at + 1, 0, { ours: true, name: "", text: answered.approved_text });
       email.earlier = email.history.map((m) => `${m.ours ? "Manager (us)" : m.name || "Sender"}: ${m.text}`).join("\n\n");
       email.continues_deal ||= !["decline", "later"].includes(answered.answer);
@@ -99,10 +94,10 @@ window.demoBackend = (() => {
   async function backend(path, body) {
     if (!data) {
       data = await loading;
-      if (!entries.size) data.before.forEach(arrive);
+      if (!entries.size) data.samples.forEach(arrive);
     }
     if (path === "feed") {
-      if (body.running && !timer) next();
+      if (body.running && !timer) { timer = setInterval(next, SECONDS * 1000); next(); }
       if (!body.running) stop();
       return { arriving: Boolean(timer) };
     }

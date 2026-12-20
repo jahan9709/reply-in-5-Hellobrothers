@@ -8,7 +8,7 @@ import shutil
 from itertools import combinations
 from pathlib import Path
 
-from .feed import ANSWERED_BEFORE, PracticeEmails
+from .feed import PracticeEmails
 from .files import inspect
 from .inbox import Item, Saved, load_conversations, load_saved
 from .pipeline import recheck_files
@@ -50,24 +50,22 @@ def conversation(item: Item) -> dict:
 
 def build(out: Path) -> None:
     saved = load_saved(ROOT / "data" / "saved_results.jsonl")
+    samples = [json.loads(line)["id"] for line in (ROOT / "data" / "samples.jsonl").read_text(encoding="utf-8").splitlines()]
 
     class Nothing:
         def view(self):
             return []
 
-    talks = {item.email.id: item for item in load_conversations(ROOT / "data" / "conversations.jsonl")}
-    for id, item in talks.items():
-        item.received_at = item.received_at if id in ANSWERED_BEFORE else 0
-    order = PracticeEmails(Nothing(), [row.email for row in saved.values()]
-                           + [item.email for id, item in talks.items() if id not in ANSWERED_BEFORE])
+    practice = PracticeEmails(Nothing(), [row.email for id, row in saved.items() if id not in samples])
     id, name = SAMPLE_FILE
     row = saved[id]
     checked = row.email.model_copy(update={"files": [inspect(name, (ROOT / "data" / "files" / name).read_bytes())]})
     with_file = entry(Saved(email=checked, result=recheck_files(checked, row.result)))
     data = {
         "signals": {code: {"title": s.title, "kind": s.kind.value} for code, s in SIGNALS.items()},
-        "before": [conversation(talks[id]) for id in ANSWERED_BEFORE],
-        "arriving": [conversation(talks[e.id]) if e.id in talks else entry(saved[e.id]) for e in order._emails],
+        "samples": [entry(saved[id]) for id in samples]
+                   + [conversation(item) for item in load_conversations(ROOT / "data" / "conversations.jsonl")],
+        "practice": [entry(saved[email.id]) for email in practice._emails],
         "checked": {id: with_file},
     }
     out.mkdir(exist_ok=True)
@@ -79,7 +77,7 @@ def build(out: Path) -> None:
     page = page.replace('"/web/', '"').replace("<title>Reply in 5</title>", "<title>Reply in 5, online demo</title>")
     page = page.replace('  <script src="app.js"', '  <script src="demo.js"></script>\n  <script src="app.js"')
     (out / "index.html").write_text(page, encoding="utf-8")
-    print(f"{len(data['before'])} + {len(data['arriving'])} emails -> {out}")
+    print(f"{len(data['samples'])} + {len(data['practice'])} emails -> {out}")
 
 
 if __name__ == "__main__":

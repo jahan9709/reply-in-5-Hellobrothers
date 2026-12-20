@@ -12,17 +12,11 @@ from .inbox import Inbox
 from .models import Email
 
 
-# These arrive first, so a visitor soon sees one of everything. c3 and c5 were answered before and are already there.
-FIRST = ("s01", "c1", "s05", "s02", "c2", "c4", "s11", "c6", "s07", "s03", "s04", "s06", "s08", "s09", "s10")
-ANSWERED_BEFORE = ("c3", "c5")
-
-
 class PracticeEmails:
     def __init__(self, inbox: Inbox, emails: list[Email]):
         self._inbox = inbox
         self._emails = list(emails)
         random.Random(5).shuffle(self._emails)  # mixed, but in the same order every time
-        self._emails.sort(key=lambda email: FIRST.index(email.id) if email.id in FIRST else len(FIRST))
         self.ids = {email.id for email in self._emails}
 
     def __call__(self) -> Email | None:
@@ -31,7 +25,7 @@ class PracticeEmails:
 
 
 class Feed:
-    def __init__(self, inbox: Inbox, next_email: Callable[[], Email | None], seconds: float | tuple[float, float] = 8, endless: bool = False):
+    def __init__(self, inbox: Inbox, next_email: Callable[[], Email | None], seconds: float = 8, endless: bool = False):
         self._endless = endless
         self.problem: str | None = None  # why it stopped by itself
         self._inbox, self._next_email, self._seconds = inbox, next_email, seconds
@@ -67,7 +61,7 @@ class Feed:
                     if stop.is_set():
                         break
                     self._inbox.add(email)
-                stop.wait(random.uniform(*self._seconds) if isinstance(self._seconds, tuple) else self._seconds)
+                stop.wait(self._seconds)
         except Exception as error:  # shown on the screen instead of stopping silently
             self.problem = str(error)
         finally:

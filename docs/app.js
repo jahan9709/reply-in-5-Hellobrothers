@@ -30,9 +30,8 @@ const TERMS = {
   usage_rights: "Usage rights", exclusivity: "Exclusivity", payment_terms: "Paid when",
 };
 
-const TITLE = document.title;
 const FOLDABLE = ["later", "done", "declined", "scam", "spam"];
-const state = { folded: new Set(JSON.parse(localStorage.getItem("folded") ?? "[]")), items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, replyTo: null, fresh: new Map(), shown: "" };
+const state = { folded: new Set(JSON.parse(localStorage.getItem("folded") ?? "[]")), items: [], signals: {}, selected: null, offset: 0, edits: {}, steps: {}, replyTo: null, shown: "" };
 const $ = (id) => document.getElementById(id);
 const small = matchMedia("(max-width: 1149px)");  // docked next to an email app: list first, details on click
 
@@ -168,18 +167,16 @@ function renderList() {
   const nodes = GROUPS.filter(([key]) => groups[key]).map(([key, title]) => [
     groupTitle(key, `${title} (${groups[key].length})`),
     state.folded.has(key) ? [] : groups[key].map((item) => el("button", {
-      class: `mail ${key}${Date.now() - state.fresh.get(item.email.id) < 900 ? " sliding" : ""}`, "aria-current": String(item.email.id === state.selected), onclick: () => select(item.email.id),
+      class: `mail ${key}`, "aria-current": String(item.email.id === state.selected), onclick: () => select(item.email.id),
     },
-      el("strong", {}, state.fresh.has(item.email.id) ? el("span", { class: "new" }, "New") : null, nameOf(item, key)),
+      el("strong", {}, nameOf(item, key)),
       ["due", "ready", "check", "done", "declined", "reading"].includes(key)
         ? el("span", { class: "clock", "data-id": item.email.id, title: "Time since it arrived" }) : el("span"),
       ...summaryOf(item, key).map(([label, text]) =>
         el("span", { class: ["Scam", "Check"].includes(label) ? "gist problem" : "gist", title: text }, label && el("b", {}, `${label}: `), text)),
     )),
   ]);
-  const waiting = state.items.some((item) => !item.approved_at);
-  $("list").replaceChildren(...(waiting ? [] : [el("p", { class: "quiet empty" }, "No new emails.")]), ...nodes.flat(2));
-  document.title = state.fresh.size ? `(${state.fresh.size}) ${TITLE}` : TITLE;
+  $("list").replaceChildren(...(state.items.length ? nodes.flat(2) : [el("p", { class: "quiet empty" }, "No emails yet.")]));
   tick();
 }
 
@@ -604,7 +601,6 @@ async function act(button, error, action, onDone, onFail) {
 
 function select(id) {
   state.replyTo = null;
-  state.fresh.delete(id);
   state.selected = small.matches && state.selected === id ? null : id;
   render();
   showSelected();
@@ -619,7 +615,7 @@ function render() {
   const item = state.items.find((i) => i.email.id === state.selected);
   document.body.classList.toggle("open", Boolean(item));
   if (!item) {
-    $("email").replaceChildren(el("p", { class: "quiet" }, state.arriving ? "Emails are coming in. Click one to open it." : "Click Start to receive emails."));
+    $("email").replaceChildren(el("p", { class: "quiet" }, "New emails show up here."));
     $("assistant").replaceChildren();
     return;
   }
@@ -637,23 +633,13 @@ async function refresh(force = false) {
   if (!force && text === state.shown) return;  // keep what the manager is typing
   const before = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
   state.shown = text;
-  const known = new Set(state.items.map((i) => i.email.id));
-  if (state.loaded) for (const { email } of data.items) if (!known.has(email.id)) state.fresh.set(email.id, Date.now());
-  for (const id of state.fresh.keys()) if (!data.items.some((i) => i.email.id === id)) state.fresh.delete(id);
   state.items = data.items.toSorted((a, b) => a.received_at - b.received_at);
   const selected = state.items.find((i) => i.email.id === state.selected);
-  for (const item of state.items) if (newerThan(item)) state.fresh.delete(item.email.id);
-  const newer = selected && newerThan(selected);
-  if (newer) {  // another email from the same sender came in: keep what the manager was doing
-    if (selected.answer || state.steps[selected.email.id]) state.replyTo = selected.email.id;
-    state.selected = newer.email.id;
-    state.fresh.delete(newer.email.id);
-  }
-  if (!small.matches && !selected && !state.loaded) {
+  if (selected) state.selected = (newerThan(selected) ?? selected).email.id;
+  if (!small.matches && !selected) {
     const order = GROUPS.map(([key]) => key);
-    state.selected = state.items.filter((item) => !newerThan(item) && !item.approved_at).toSorted((a, b) => order.indexOf(groupOf(a)) - order.indexOf(groupOf(b)))[0]?.email.id;
+    state.selected = state.items.filter((item) => !newerThan(item)).toSorted((a, b) => order.indexOf(groupOf(a)) - order.indexOf(groupOf(b)))[0]?.email.id;
   }
-  state.loaded = true;
   const after = JSON.stringify(state.items.find((i) => i.email.id === state.selected));
   if (force || before !== after) render(); else renderList();
 }
