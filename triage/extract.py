@@ -104,5 +104,5 @@ class Extraction(BaseModel):
 
 
 def extract(email: Email) -> Extraction:
-    data = email.model_dump(exclude={"id"})
+    data = email.for_ai()
     return ask(SYSTEM, json.dumps(data, ensure_ascii=False, indent=1), Extraction)

@@ -34,6 +34,14 @@ Do not add any number, date, link or contact that is not in the email or in mana
 Never say what the creator thinks, likes, uses or has time for. You only know that the manager wants to hear more.
 End with "Best," and then "[Manager name]" on its own line. Never make up a name."""
 
+CONTINUE = """
+
+This is a reply inside a running conversation. "earlier" holds it, oldest first, and "body" is their newest message.
+- Do not greet the offer as new. Instead of the opening sentence above, thank them for what their newest message says.
+- Name what they have now agreed to, with the same number or date they wrote. That is not accepting the deal.
+- If they ask something only the manager can decide, such as a date, say that we will confirm it.
+- Do not ask again for anything already answered."""
+
 # Fixed wording for deals with a locked action. The sender may be asked who they are, but never who
 # to contact for verification: a scammer would simply name an accomplice.
 VERIFY_LINES = {
@@ -156,9 +164,9 @@ def draft_reply(email: Email, decision: Decision, terms: DealTerms, verified: li
     if decision.locked_actions:
         return Reply(kind="verify", subject=subject, body=_verify_note(email, decision, terms))
 
-    content = {"goal": GOALS[answer], "manager_request": request, "email": email.model_dump(exclude={"id"}),
+    content = {"goal": GOALS[answer], "manager_request": request, "email": email.for_ai(),
                "missing_terms": terms.missing(), "already_verified_by_manager": verified or []}
-    draft = ask(SYSTEM, json.dumps(content, ensure_ascii=False, indent=1), Draft, effort="low")
+    draft = ask(SYSTEM + (CONTINUE if email.earlier else ""), json.dumps(content, ensure_ascii=False, indent=1), Draft, effort="low")
     if request and normalize(request) not in normalize(draft.body):
         return fixed_reply(email, terms, answer, request)  # the AI changed what the manager asked for
     draft.body = _signed(draft.body)

@@ -55,6 +55,12 @@ def judge(email: Email, found: Extraction) -> tuple[Decision, DealTerms, list[st
     source = email.full_text()
     terms, dropped = _prove_terms(found, source)
 
+    if email.continues_deal:  # we already said yes to this sender, so it is not a cold email
+        found.facts.purpose = "collaboration"
+        found.facts.active_collaboration = found.facts.sender_identified = found.facts.we_replied_before = True
+    elif any(message.ours for message in email.history):
+        found.facts.we_replied_before = True
+
     proven, unproven = [], []
     for signal in found.signals:
         finding = Finding(code=_code_for(signal, email, found.facts.we_replied_before), quote=signal.quote, status=signal.status)

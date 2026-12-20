@@ -187,6 +187,19 @@ function marked(text, findings) {
 }
 const kind = (finding) => state.signals[finding.code].kind;
 
+// What was said before, oldest first, above the new message.
+function renderHistory(email, findings) {
+  if (!email.earlier) return [];
+  const count = email.history.length;
+  return [el("details", { class: "history", open: true },
+    el("summary", {}, count ? `Conversation so far (${count})` : "Conversation so far"),
+    ...(count
+      ? email.history.map((m) => el("div", { class: m.ours ? "said ours" : "said" },
+        el("strong", {}, m.ours ? "You" : m.name || "Sender"), el("p", {}, ...marked(m.text, findings))))
+      : [el("div", { class: "said" }, el("p", {}, ...marked(email.earlier, findings)))])),
+  el("h3", { class: "new-message" }, "New message")];
+}
+
 function renderEmail(item) {
   const { email, result } = item;
   const findings = result?.decision?.findings ?? [];
@@ -198,13 +211,12 @@ function renderEmail(item) {
       email.creator.followers ? `, ${email.creator.followers.toLocaleString("en-US")} followers` : ""),
     email.reply_to && email.reply_to !== email.from_email
       ? el("p", { class: "quiet" }, "Replies go to ", ...marked(email.reply_to, findings)) : null,
+    ...renderHistory(email, findings),
     el("p", { class: "text" }, ...marked(email.body, findings)),
     ...(email.links.length ? [el("details", { open: true }, el("summary", {}, "Where the links go"),
       ...email.links.map((link) => el("p", { class: "link" }, `${link.text || "Picture"}: `, ...marked(link.url, findings))))] : []),
     ...(email.hidden_text ? [el("details", { open: true }, el("summary", {}, "Text the reader cannot see"),
       el("p", {}, ...marked(email.hidden_text, findings)))] : []),
-    ...(email.earlier ? [el("details", { open: true }, el("summary", {}, "Earlier messages"),
-      el("p", { class: "text" }, ...marked(email.earlier, findings)))] : []),
     ...(isDeal(item) ? [renderTerms(result.terms)] : []),
     renderFiles(item, findings),
   ].filter(Boolean));
@@ -271,7 +283,8 @@ function explain(item, group) {
   const when = item.result.saved ? " Saved result from an earlier run." : "";
   if (group === "scam") return `Do not reply.${when}`;
   if (group === "spam") return `No reply needed.${when}`;
-  if (group === "check") return (item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.") + when;
+  if (group === "check") return (item.email.continues_deal ? "You said yes to this sender before, but something needs a check." : item.label === "deal" ? "It looks like a deal, but something needs a check." : "Not sure what this is. Please read it yourself.") + when;
+  if (item.email.continues_deal) return "You said yes to this sender before. This is their next message.";
   if (when) return `Saved result from an earlier run. ${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
   return `${item.result.read_by} read it in ${Math.round(seconds)} seconds.`;
 }

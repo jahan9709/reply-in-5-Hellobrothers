@@ -1,9 +1,10 @@
 """New emails from a Gmail inbox, read only.
 
 Two limits are built in. The permission asked for is `gmail.readonly`, so the app cannot send, change or
-delete anything. And only emails that carry one label are ever listed, so the rest of the inbox stays private.
+delete anything. And only conversations that carry one label are ever read, so the rest of the inbox stays private.
 """
 import base64
+import re
 from pathlib import Path
 
 from google.auth.exceptions import GoogleAuthError
@@ -14,14 +15,16 @@ from oauthlib.oauth2 import OAuth2Error
 from requests import RequestException
 
 from .eml import read_eml
+from .evidence import normalize
 from .inbox import Inbox
-from .models import Creator, Email
+from .models import Creator, Email, Message
 
 SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 URL = "https://gmail.googleapis.com/gmail/v1/users/me/"
 LABEL = "Reply in 5"
 PREFIX = "gmail-"
 SIGN_IN_SECONDS = 180
+MAX_HISTORY = 8
 
 
 class GmailProblem(RuntimeError):
@@ -37,6 +40,7 @@ class GmailEmails:
         self._session: AuthorizedSession | None = None
         self._label_id: str | None = None
         self._unreadable: set[str] = set()
+        self._seen: dict[str, str | None] = {}  # conversation -> its state when nothing new was left in it
 
     @property
     def available(self) -> bool:
@@ -52,6 +56,7 @@ class GmailEmails:
                 pass  # unreadable: ask again
         if not credentials or not (credentials.valid or credentials.refresh_token):
             credentials = self._sign_in()
+        self._seen.clear()
         self._session = AuthorizedSession(credentials)
         try:
             self._label_id = self._find_label()
@@ -85,18 +90,64 @@ class GmailEmails:
         raise GmailProblem(f'Make a label called "{LABEL}" in Gmail first')
 
     def __call__(self) -> Email | None:
+        """The oldest unread-by-us email in a labelled conversation, together with what was said before it."""
         try:
-            listed = self._get("messages", labelIds=self._label_id, maxResults=50).get("messages", [])
             present = {item["email"]["id"] for item in self._inbox.view()} | self._unreadable
-            for message in reversed(listed):  # oldest first
-                id = PREFIX + message["id"]
-                if id in present:
-                    continue
-                raw = self._get(f"messages/{message['id']}", format="raw")["raw"]
-                try:
-                    return read_eml(id, base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)), self._creator)
-                except (ValueError, LookupError):
-                    self._unreadable.add(id)  # do not try it again every few seconds
+            for thread in reversed(self._get("threads", labelIds=self._label_id, maxResults=50).get("threads", [])):
+                if self._seen.get(thread["id"]) == thread.get("historyId"):
+                    continue  # nothing new in it since the last look
+                messages = self._get(f"threads/{thread['id']}", format="minimal").get("messages", [])
+                first = next((n for n, m in enumerate(messages) if self._label_id in m.get("labelIds", [])), len(messages))
+                for at in range(first, len(messages)):
+                    id = PREFIX + messages[at]["id"]
+                    if _ours(messages[at]) or id in present:
+                        continue
+                    try:
+                        email = self._read(messages[at])
+                    except (ValueError, LookupError):
+                        self._unreadable.add(id)  # do not try it again every few seconds
+                        continue
+                    email = email.with_history(self._history(messages[:at])) if at else email
+                    return email.model_copy(update={"body": without_repeats(email.body, email.earlier)})
+                self._seen[thread["id"]] = thread.get("historyId")
         except GoogleAuthError as error:
             raise GmailProblem("Google needs you to sign in again") from error
         return None
+
+    def _read(self, message: dict) -> Email:
+        raw = self._get(f"messages/{message['id']}", format="raw")["raw"]
+        return read_eml(PREFIX + message["id"], base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)), self._creator)
+
+    def _history(self, messages: list[dict]) -> list[Message]:
+        history: list[Message] = []
+        for message in messages[-MAX_HISTORY:]:
+            try:
+                email = self._read(message)
+            except (ValueError, LookupError):
+                continue
+            text = without_repeats(email.body, "\n".join(m.text for m in history))
+            history.append(Message(ours=_ours(message), name=email.from_name, text=text))
+        return history
+
+
+def _ours(message: dict) -> bool:
+    labels = message.get("labelIds", [])
+    return "SENT" in labels and "INBOX" not in labels  # an email to yourself has both
+
+
+QUOTE_STARTS = re.compile(r"^[ >]*(?:On\b[^\n]*(?:\n[^\n]*)?\bwrote:|[^\n]*(?:\n[^\n]*)?님이 작성:)[ ]*$", re.M)
+
+
+def without_repeats(body: str, earlier: str) -> str:
+    """Mail programs paste the old messages under a reply. Cut them only if we really have them already,
+    so nothing can be hidden from the checks by writing it like an old message."""
+    body = body.replace("\r\n", "\n")
+    start = QUOTE_STARTS.search(body)
+    if not start or not earlier:
+        return body
+    known = normalize(earlier)
+    for line in body[start.end():].splitlines():
+        line = normalize(line.lstrip("> "))
+        if line and line not in known and not QUOTE_STARTS.match(line):
+            return body
+    return body[:start.start()].strip() or body

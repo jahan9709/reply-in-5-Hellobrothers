@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from .ai import AIUnavailable
 from .evidence import normalize
 from .files import inspect
-from .models import Email, Label
+from .models import Email, Label, Message
 from .pipeline import Result, process, recheck_files
 from .reply import Answer, Draft, Reply, draft_reply, find_problems, fixed_reply
 
@@ -95,10 +95,24 @@ class Inbox:
         with self._lock:
             if email.id in self._items:
                 raise Refused("This email is already in the inbox")
+            email = self._continue_conversation(email)
             item = self._items[email.id] = Item(email=email, received_at=time.time())
             self._save()
         self._pool.submit(self._process, email.id)
         return item.view()
+
+    def _continue_conversation(self, email: Email) -> Email:
+        """Connect an email to a deal we answered with a yes. The address must be exactly the same and not be faked."""
+        before = [item for item in self._items.values()
+                  if item.approved_at and item.label == "deal" and item.answer not in ("decline", "later")
+                  and item.email.from_email.casefold() == email.from_email.casefold()]
+        if not before or email.failed_checks:
+            return email
+        last = max(before, key=lambda item: item.approved_at)
+        if not email.history and not email.earlier:
+            email = email.with_history([*last.email.history, Message(ours=False, name=last.email.from_name, text=last.email.body),
+                                        Message(ours=True, text=last.approved_text)])
+        return email.model_copy(update={"continues_deal": True})
 
     def check_file(self, id: str, name: str, data: bytes) -> dict:
         """Inspect one attachment, then read the whole email again with what was found."""

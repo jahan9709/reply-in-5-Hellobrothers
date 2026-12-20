@@ -36,13 +36,14 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
 - **Start** makes a new practice email arrive every 8 seconds until **Stop**. Open the page with `?demo` for a **Start over** button that resets everything.
 - **Earlier messages** can be added to a new email. They matter: a passport request from a stranger is a scam, but in a real conversation it is locked and checked first.
+- **Conversations continue.** When a sender we said yes to writes again, the email stays a deal, the conversation so far is shown above it, and the reply picks up from there. The address must be exactly the same, and scam signs still win: a known sender can be hacked.
 - **Original email file (.eml)** checks the most: the reply address, where each link really goes, hidden text, attachments and the SPF, DKIM and DMARC results. Typed-in text has none of that, so those checks are skipped. Try `data/files/Copperpan_original.eml`.
 - **Check a file safely** takes the text and links out of a PDF, Word or text file in a separate process and reads them with the email. Programs, macros and scripts are flagged. Locked archives and pictures are reported as not checked, never as fine. Try it with `data/files/Nordlane_brief.pdf`.
 - Approving copies the reply. Nothing is sent. Edits that add new numbers, links or contacts need a second confirmation.
 
 ## Gmail (optional)
 
-**Connect Gmail** reads new emails from a real inbox. It asks for read-only permission and only lists emails with the label `Reply in 5`. Nothing is sent, changed or deleted.
+**Connect Gmail** reads new emails from a real inbox. It asks for read-only permission and only reads conversations with the label `Reply in 5`, including the messages before and after the labelled one. Nothing is sent, changed or deleted.
 
 1. In a Google Cloud project, switch on the Gmail API and create an OAuth client of the type "Desktop app". Add your address as a test user.
 2. Save the downloaded file as `out/gmail_client.json`. The folder `out/` is never committed. The button appears.

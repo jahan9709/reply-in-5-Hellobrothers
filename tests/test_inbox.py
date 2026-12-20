@@ -107,3 +107,25 @@ def test_the_allowed_amount_is_forgotten_with_the_answer(box):
     box.answer("a", "info")
     with pytest.raises(Refused, match="Number not in the email: 3000"):
         box.approve("a", "Could the pay be $3,000?", checked=False)
+
+
+def next_email(box, **change):
+    box._pool = module.ThreadPoolExecutor(max_workers=1)
+    return box.add(EMAIL.model_copy(update={"id": "b", "body": "Here is the contract.", **change}))["email"]
+
+
+def test_next_email_after_a_yes_continues_the_deal_with_its_history(box):
+    box.answer("a", "info")
+    box.approve("a", "What is the timeline?", checked=False)
+    email = next_email(box)
+    assert email["continues_deal"] and [m["ours"] for m in email["history"]] == [False, True]
+    assert "What is the timeline?" in email["earlier"]
+
+
+@pytest.mark.parametrize("answer, change", [
+    (None, {}), ("decline", {}), ("info", {"from_email": "priya@copperpann.example"}), ("info", {"failed_checks": ["DMARC"]})])
+def test_no_yes_or_another_or_faked_sender_is_a_new_email(box, answer, change):
+    if answer:
+        box.answer("a", answer)
+        box.approve("a", "Thank you.", checked=False)
+    assert not next_email(box, **change)["continues_deal"]

@@ -131,3 +131,12 @@ def test_fixed_replies_add_nothing_and_accept_nothing(answer):
 def test_locked_deal_gets_the_safe_note_for_every_yes():
     locked = DEAL.model_copy(update={"locked_actions": ["pay"]})
     assert all(draft_reply(EMAIL, locked, DealTerms(), None, a, "$3,000").kind == "verify" for a in GOALS)
+
+
+def test_continued_deal_stays_a_deal_but_a_scam_request_is_still_a_scam():
+    email = EMAIL.model_copy(update={"continues_deal": True})
+    vague = extraction()
+    vague.facts.purpose, vague.facts.sender_identified = "other", False
+    decision = pipeline.judge(email, vague)[0]
+    assert decision.label == "deal" and not decision.locked_actions
+    assert pipeline.judge(email, extraction([login("joincollabs.example")]))[0].label == "scam"

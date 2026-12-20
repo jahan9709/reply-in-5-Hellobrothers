@@ -30,6 +30,14 @@ class Link(BaseModel):
     url: str
 
 
+class Message(BaseModel):
+    """One earlier message, in the order it was written. `ours`: the manager's side wrote it."""
+
+    ours: bool
+    name: str = ""
+    text: str
+
+
 class Email(BaseModel):
     id: str
     creator: Creator = Field(default_factory=Creator)
@@ -39,12 +47,21 @@ class Email(BaseModel):
     subject: str = ""
     attachments: list[str] = Field(default_factory=list)
     files: list[FileReport] = Field(default_factory=list)
-    earlier: str = ""
+    earlier: str = ""  # the earlier messages as one text, for the AI and for checking quotes
+    history: list[Message] = Field(default_factory=list)  # the same messages one by one, for the screen
+    continues_deal: bool = False  # we said yes to this sender before. Set by code, never by the email
     body: str
     # Only known when the original .eml file was given.
     links: list[Link] = Field(default_factory=list)
     hidden_text: str = ""
     failed_checks: list[str] = Field(default_factory=list)
+
+    def with_history(self, history: list[Message]) -> "Email":
+        earlier = "\n\n".join(f"{'Manager (us)' if m.ours else m.name or 'Sender'}: {m.text}" for m in history)
+        return self.model_copy(update={"history": history, "earlier": earlier})
+
+    def for_ai(self) -> dict:
+        return self.model_dump(exclude={"id", "history", "continues_deal"})
 
     def full_text(self) -> str:
         """Everything a quote may legitimately come from."""
