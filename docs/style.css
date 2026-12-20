@@ -67,6 +67,11 @@ label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
 .mail.scam { --tone: #c8301c; --soft: var(--scam-soft); }
 .mail.due { --tone: var(--ink); --soft: var(--spam-soft); }
 .mail.spam, .mail.reading, .mail.later, .mail.declined { --tone: #9a9587; --soft: var(--spam-soft); }
+.mail .new { margin-right: 8px; padding: 1px 7px; border-radius: 99px; background: var(--ink); color: var(--white); font-size: 12px; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .mail.sliding { animation: arrive .45s ease-out; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(-14px); background: var(--soft); } }
+}
 .mail { scroll-margin-block: 50px 92px; }
 .mail:hover { background: #e4e0d4; }
 .mail[aria-current="true"] { background: var(--soft); box-shadow: inset 0 0 0 2px var(--tone); }

@@ -36,7 +36,7 @@ To run a file from the command line instead: `python -m triage data/samples.json
 - In a narrow window it is just a small list, made to sit next to an email app. Click an email and a side panel opens with the reasons and the reply. **Show email** puts the email in the middle.
 - Every decision shows the sentence that caused it. Click it to find it in the email.
 - Locked actions open only after the manager records who they contacted. A contact copied from the same email is refused.
-- **Start** makes a new practice email arrive every 8 seconds until **Stop**. Open the page with `?demo` for a **Start over** button that resets everything.
+- The inbox starts empty, apart from two senders who were answered before. **Start** lets practice emails with saved results come in one by one, every 3 to 6 seconds, until **Stop**. Open the page with `?demo` for a **Start over** button that resets everything.
 - **Earlier messages** can be added to a new email. They matter: a passport request from a stranger is a scam, but in a real conversation it is locked and checked first.
 - Several unanswered emails from one sender are shown as **one conversation**. Each message in it has its own **Reply to this one** button, and the answer appears in the conversation.
 - **Remind me later** puts an email aside and brings it back to the top at the chosen time.

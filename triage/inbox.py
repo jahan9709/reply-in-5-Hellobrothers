@@ -80,6 +80,12 @@ def load_conversations(file: Path) -> list[Item]:
     return [Item.model_validate_json(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def _same_message(one: Email, other: Email) -> bool:
+    """The conversation around a sample may differ, the message itself may not."""
+    around = {"history", "earlier", "continues_deal"} if one.history or one.id.startswith("c") else {"continues_deal"}
+    return one.model_dump(exclude=around) == other.model_dump(exclude=around)
+
+
 class Inbox:
     def __init__(self, store: Path, seed: Path | None = None, saved: dict[str, Saved] | None = None):
         self._store = store
@@ -283,7 +289,7 @@ class Inbox:
         if item is None:  # removed while waiting its turn
             return
         saved = self._saved.get(id)
-        if saved and saved.email == item.email:
+        if saved and _same_message(saved.email, item.email):
             result = saved.result.model_copy(deep=True, update={"saved": True})
         else:
             result = process(item.email, with_reply=False)

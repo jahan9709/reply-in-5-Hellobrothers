@@ -14,21 +14,28 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .eml import read_eml
-from .feed import Feed, PracticeEmails
+from .feed import ANSWERED_BEFORE, Feed, PracticeEmails
 from .gmail import PREFIX, GmailEmails, GmailProblem
-from .inbox import Inbox, Refused, load_conversations, load_saved
+from .inbox import Inbox, Refused, Saved, load_conversations, load_saved
 from .models import Creator, Email, Label
 from .reply import Answer
 from .signals import SIGNALS
 
 ROOT = Path(__file__).resolve().parent.parent
 app = FastAPI(title="Reply in 5")
-SEED = ROOT / "data" / "samples.jsonl"
-saved = load_saved(ROOT / "data" / "saved_results.jsonl")
-inbox = Inbox(store=ROOT / "out" / "inbox.json", seed=SEED, saved=saved)
-samples = {email.id: email for email in map(Email.model_validate_json, SEED.read_text(encoding="utf-8").splitlines())}
-practice = PracticeEmails(inbox, [row.email for id, row in saved.items() if id not in samples])
-feed = Feed(inbox, practice)
+STORE = ROOT / "out" / "inbox.json"
+conversations = {item.email.id: item for item in load_conversations(ROOT / "data" / "conversations.jsonl")}
+answered_before = [conversations[id] for id in ANSWERED_BEFORE]
+# A new email arrives without its history: the inbox finds that itself, like for any other email.
+arriving = {id: Saved(email=item.email.model_copy(update={"history": [], "earlier": "", "continues_deal": False}), result=item.result)
+            for id, item in conversations.items() if id not in ANSWERED_BEFORE}
+saved = load_saved(ROOT / "data" / "saved_results.jsonl") | arriving
+first_run = not STORE.exists()
+inbox = Inbox(store=STORE, saved=saved)
+if first_run:
+    inbox.put(answered_before)
+practice = PracticeEmails(inbox, [row.email for row in saved.values()])
+feed = Feed(inbox, practice, seconds=(3, 6))
 gmail = GmailEmails(inbox, ROOT / "out", Creator(name="Mia Torres", platform="YouTube", niche="home cooking", followers=84_000))
 gmail_feed = Feed(inbox, gmail, endless=True)
 
@@ -162,13 +169,11 @@ def approve(id: str, request: ApproveRequest):
 def restart():
     feed.stop()
     gmail_feed.stop()
-    from_gmail = {item["email"]["id"] for item in inbox.view() if item["email"]["id"].startswith(PREFIX)}
-    inbox.restart(remove=practice.ids | from_gmail)
-    present = {item["email"]["id"] for item in inbox.view()}
-    for email in samples.values():
-        if email.id not in present:
-            inbox.add(email)
-    inbox.put(load_conversations(ROOT / "data" / "conversations.jsonl"))
+    senders = {item.email.from_email for item in conversations.values()}
+    samples = {item["email"]["id"] for item in inbox.view()
+               if item["email"]["id"].startswith(PREFIX) or item["email"]["from_email"] in senders}
+    inbox.restart(remove=practice.ids | samples)
+    inbox.put(answered_before)
     return inbox.view()
 
 
