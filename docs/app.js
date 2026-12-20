@@ -135,7 +135,8 @@ function summaryOf(item, group) {
   } else if (item.approved_at && item.meeting_at) lines.push([ANSWERS[item.answer], when(item.meeting_at)]);
   else if (item.approved_at) lines.push(["You", ANSWERS[item.answer] ?? "Replied"]);
   else if (deadline) lines.push(["Due", deadline]);
-  if (pastWith(item).some(saidNo) && !item.approved_at) lines.push(["Before", "you said no to this sender"]);
+  if (!item.approved_at && item.email.continues_deal) lines.push(["Reply", "they answered your last message"]);
+  else if (!item.approved_at && pastWith(item).some(saidNo)) lines.push(["Before", "you said no to this sender"]);
   return lines;
 }
 
@@ -240,7 +241,7 @@ function renderHistory(email, findings) {
     ...(count
       ? email.history.map((m) => said(m.ours, m.ours ? "You" : m.name || "Sender", m.text, findings))
       : [el("div", { class: "said" }, el("p", {}, ...marked(email.earlier, findings)))])),
-  el("h3", { class: "new-message" }, "New message")];
+  ];
 }
 
 function renderEmail(item) {
@@ -256,6 +257,7 @@ function renderEmail(item) {
       ? el("p", { class: "quiet" }, "Replies go to ", ...marked(email.reply_to, findings)) : null,
     ...renderPast(item),
     ...renderHistory(email, findings),
+    email.earlier || renderPast(item).length ? el("h3", { class: "new-message" }, "New message") : null,
     el("p", { class: "text" }, ...marked(email.body, findings)),
     item.approved_at ? el("div", { class: "history" }, said(true, `You, ${when(item.approved_at)}`, item.approved_text)) : null,
     ...(email.links.length ? [el("details", { open: true }, el("summary", {}, "Where the links go"),
